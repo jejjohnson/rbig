@@ -22,13 +22,13 @@ compose these identities rather than reimplementing anything.
 
 | Estimator | sklearn role | Built on | Example |
 | --- | --- | --- | --- |
-| [`RBIGOutlierDetector`](api/reference.md) | `OutlierMixin` | density | [19](notebooks/19_outlier_detection.ipynb) |
-| [`RBIGReducer`](api/reference.md) | `TransformerMixin` | information (negentropy) | [20](notebooks/20_negentropy_reduction.ipynb) |
-| [`RBIGMISelector`](api/reference.md) | `SelectorMixin` | information (MI) | [21](notebooks/21_mi_feature_selection.ipynb) |
-| [`RBIGKMeans`](api/reference.md) | `ClusterMixin` | transformer + inverse | [22](notebooks/22_gaussianize_then_cluster.ipynb) |
-| [`RBIGBayesClassifier`](api/reference.md) | `ClassifierMixin` | density (one per class) | [23](notebooks/23_bayes_classifier.ipynb) |
-| [`RBIGFairTransformer`](api/reference.md) | `TransformerMixin` | transformer + inverse (transport) | [24](notebooks/24_fairness_transform.ipynb) |
-| [`ResidualDiagnostics`](api/reference.md) | meta `RegressorMixin` | information (residual MI) | [25](notebooks/25_residual_diagnostics.ipynb) |
+| [`RBIGOutlierDetector`](xref:api#rbig.RBIGOutlierDetector) | `OutlierMixin` | density | [19](notebooks/19_outlier_detection.ipynb) |
+| [`RBIGReducer`](xref:api#rbig.RBIGReducer) | `TransformerMixin` | information (negentropy) | [20](notebooks/20_negentropy_reduction.ipynb) |
+| [`RBIGMISelector`](xref:api#rbig.RBIGMISelector) | `SelectorMixin` | information (MI) | [21](notebooks/21_mi_feature_selection.ipynb) |
+| [`RBIGKMeans`](xref:api#rbig.RBIGKMeans) | `ClusterMixin` | transformer + inverse | [22](notebooks/22_gaussianize_then_cluster.ipynb) |
+| [`RBIGBayesClassifier`](xref:api#rbig.RBIGBayesClassifier) | `ClassifierMixin` | density (one per class) | [23](notebooks/23_bayes_classifier.ipynb) |
+| [`RBIGFairTransformer`](xref:api#rbig.RBIGFairTransformer) | `TransformerMixin` | transformer + inverse (transport) | [24](notebooks/24_fairness_transform.ipynb) |
+| [`ResidualDiagnostics`](xref:api#rbig.ResidualDiagnostics) | meta `RegressorMixin` | information (residual MI) | [25](notebooks/25_residual_diagnostics.ipynb) |
 
 All estimators pass scikit-learn's `parametrize_with_checks` suite and
 work inside `Pipeline` and `GridSearchCV`.

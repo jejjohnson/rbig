@@ -25,6 +25,7 @@ from rbig import (
 )
 from tests.truth import GAUSSIAN_1D_ENTROPY, assert_close_stat
 
+
 # Classes implementing the Gaussianizing-marginal contract.  Values are
 # interior round-trip tolerances — looser for parametric/smoothing families.
 GAUSSIANIZERS: dict = {

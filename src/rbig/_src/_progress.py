@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TypeVar
 
 from tqdm.auto import tqdm
 
-T = TypeVar("T")
 
-
-def maybe_tqdm(
+def maybe_tqdm[T](
     iterable: Iterable[T],
     *,
     verbose: bool | int,

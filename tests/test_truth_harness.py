@@ -23,7 +23,7 @@ from tests.truth import (
 
 
 def test_closed_forms():
-    assert GAUSSIAN_1D_ENTROPY == pytest.approx(1.41894, abs=1e-5)
+    assert pytest.approx(1.41894, abs=1e-5) == GAUSSIAN_1D_ENTROPY
     assert gaussian_entropy(np.eye(2)) == pytest.approx(2 * GAUSSIAN_1D_ENTROPY)
     rho = 0.8
     cov = np.array([[1.0, rho], [rho, 1.0]])

@@ -6,7 +6,7 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "extra-files": [
-        "rbig/_version.py",
+        "src/rbig/_version.py",
         "pyproject.toml"
       ]
     }

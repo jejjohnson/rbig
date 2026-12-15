@@ -14,6 +14,7 @@ from collections.abc import Callable
 
 import numpy as np
 
+
 GAUSSIAN_1D_ENTROPY = 0.5 * np.log(2.0 * np.pi * np.e)  # ~1.41894 nats
 
 

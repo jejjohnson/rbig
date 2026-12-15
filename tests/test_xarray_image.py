@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+
 xr = pytest.importorskip("xarray")
 
 from rbig import matrix_to_xr_image, xr_image_to_matrix

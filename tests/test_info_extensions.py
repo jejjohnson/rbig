@@ -22,6 +22,7 @@ from rbig import (
 )
 from tests.truth import assert_close_stat, gaussian_mi
 
+
 # Reduced-but-converged settings so a single estimate is seconds, not
 # minutes (defaults are n_layers=100).
 FAST = {"n_layers": 25, "patience": 5, "random_state": 0}

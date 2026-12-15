@@ -1,17 +1,39 @@
-site_name: rbig
-site_description: "Rotation-Based Iterative Gaussianization — density estimation, IT measures, and generative modeling"
+# ---------------------------------------------------------------------------
+# Zensical builds ONLY the API reference from this file (it reads mkdocs.yml
+# as is), and it is deployed as the `/reference/` subtree of the MyST site.
+# The prose and the notebooks are built by mystmd from `docs/myst.yml`. See
+# `docs/README.md` for the split and the rationale.
+#
+# mkdocstrings publishes a Sphinx-compatible `objects.inv` into `site/`, and
+# that inventory is what lets the MyST prose cross-reference into these pages.
+# ---------------------------------------------------------------------------
+site_name: rbig API reference
+site_description: API reference for rbig — generated from NumPy-style docstrings.
 site_author: J. Emmanuel Johnson
 repo_url: https://github.com/jejjohnson/rbig
 repo_name: jejjohnson/rbig
 
+docs_dir: docs/api
+site_dir: site
+
+# The guide pages live in the MyST half of the site, so links to them point
+# outside `docs_dir` by design. The assembled-site link checker in
+# `scripts/build_docs.py` validates them instead — across both halves, which
+# neither tool can do on its own.
+validation:
+  links:
+    unrecognized_links: ignore
+    absolute_links: ignore
+
 theme:
   name: material
+  # Zensical's Material-compatible look; `modern` is its newer default.
+  variant: classic
   features:
-    - navigation.tabs
     - navigation.sections
     - navigation.top
     - content.code.copy
-    - content.code.annotate
+    - toc.follow
   palette:
     - scheme: default
       primary: indigo
@@ -31,12 +53,25 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: [.]
-  - mkdocs-jupyter:
-      execute: false
-      ignore_h1_titles: true
-      include: ["*.ipynb"]
-      ignore: ["*.py"]
+          paths: [src]
+          options:
+            docstring_style: numpy
+            docstring_section_style: table
+            show_source: true
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            show_signature_annotations: true
+            signature_crossrefs: true
+            separate_signature: true
+            members_order: source
+            merge_init_into_class: true
+            heading_level: 3
+            filters: ["!^_"]
+
+nav:
+  - API reference: index.md
 
 markdown_extensions:
   - admonition
@@ -44,70 +79,19 @@ markdown_extensions:
       generic: true
   - pymdownx.highlight:
       anchor_linenums: true
-  - pymdownx.superfences
-  - pymdownx.tabbed:
-      alternate_style: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.details
-  - pymdownx.snippets:
-      base_path: ['.']
   - attr_list
   - md_in_html
+  - tables
   - toc:
       permalink: true
-      toc_depth: 4
 
 extra_javascript:
   - javascripts/mathjax.js
   - https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js
-
-extra_css:
-  - stylesheets/custom.css
-
-nav:
-  - Home: index.md
-  - Quickstart: quickstart.md
-  - Configuration: configuration.md
-  - Estimator Suite:
-      - Overview: estimators.md
-      - Outlier Detection: notebooks/19_outlier_detection.ipynb
-      - Negentropy Reduction: notebooks/20_negentropy_reduction.ipynb
-      - MI Feature Selection: notebooks/21_mi_feature_selection.ipynb
-      - Gaussianize-then-Cluster: notebooks/22_gaussianize_then_cluster.ipynb
-      - Nonlinear Bayes Classifier: notebooks/23_bayes_classifier.ipynb
-      - Fairness Transform: notebooks/24_fairness_transform.ipynb
-      - Residual Diagnostics: notebooks/25_residual_diagnostics.ipynb
-  - Guides:
-      - Choosing a Marginal: guides/choosing_a_marginal.md
-      - Fairness API: guides/fairness.md
-  - Benchmarks: benchmarks.md
-  - Notes:
-      - Algorithm:
-          - RBIG Walk-Through: notebooks/03_rbig_walkthrough.ipynb
-          - RBIG Demo: notebooks/04_rbig_demo.ipynb
-          - RBIG Loss & Convergence: notebooks/05_rbig_loss.ipynb
-      - Components:
-          - Marginal Transforms: notebooks/01_marginal_transforms.ipynb
-          - Boundary Issues: notebooks/07_boundary_issues.ipynb
-          - Rotation Choices: notebooks/08_rotation_choices.ipynb
-          - Image Rotations: notebooks/12_image_rotations.ipynb
-          - Dimensionality Reduction: notebooks/13_dimensionality_reduction.ipynb
-      - Information Theory:
-          - Measures: notebooks/06_information_theory.ipynb
-          - "Dependence: 1D": notebooks/09_dependence_1d.ipynb
-          - "Dependence: 2D": notebooks/10_dependence_2d.ipynb
-          - Real-World IT: notebooks/11_real_world_it.ipynb
-      - Sliced Gaussianization:
-          - Theory — RBIG vs SIG/GIS: notes/sliced_iterative_gaussianization.md
-          - GIS Demo: notebooks/14_sliced_gaussianization.ipynb
-          - SIG vs RBIG Convergence: notebooks/15_sig_vs_rbig_convergence.ipynb
-          - Density Estimation Quality: notebooks/16_gis_density_estimation.ipynb
-          - Sampling Quality: notebooks/17_sig_sampling_quality.ipynb
-          - Boundary Behavior: notebooks/18_sig_boundary_behavior.ipynb
-      - Foundations:
-          - Density Estimation: notes/density_estimation.md
-          - Gaussian Distribution: notes/gaussian_distribution.md
-      - Context:
-          - Related Methods: notes/related_methods.md
-          - Literature Review: notes/literature.md
-  - API Reference: api/reference.md
-  - Changelog: CHANGELOG.md

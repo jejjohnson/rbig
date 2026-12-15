@@ -5,6 +5,7 @@ import pytest
 
 from rbig import Cube, Exp, Tanh, bin_estimation, entropy_histogram, generate_batches
 
+
 # ── Bijector tests ─────────────────────────────────────────────────────────
 
 

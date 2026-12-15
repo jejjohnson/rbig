@@ -28,6 +28,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 
 from rbig._src.model import AnnealedRBIG
 
+
 _METHODS = ("kmeans", "gmm")
 
 

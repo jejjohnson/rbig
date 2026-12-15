@@ -29,6 +29,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 
 from rbig._src.rbig_measures import estimate_mi
 
+
 _STRATEGIES = ("filter", "mrmr", "greedy", "joint")
 
 
@@ -267,7 +268,8 @@ class RBIGMISelector(SelectorMixin, BaseEstimator):
     def _fit_joint(self, d: int, k: int) -> tuple[list[int], list[tuple[int, float]]]:
         from itertools import combinations
 
-        best_set, best_rel = None, -np.inf
+        best_set: tuple[int, ...] = ()
+        best_rel = -np.inf
         # No univariate-sum pruning: MI is not sub-additive (synergistic
         # groups can beat the sum of their univariate scores), so any such
         # bound could skip the true argmax.  The d <= 20 guard is the only

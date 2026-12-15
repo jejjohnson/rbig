@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 from scipy import stats
@@ -12,6 +13,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 from rbig._src._progress import maybe_tqdm
 from rbig._src.marginal import MarginalGaussianize
 from rbig._src.rotation import PCARotation
+
 
 SERIALIZATION_FORMAT_VERSION = 1
 
@@ -128,7 +130,8 @@ class RBIGLayer:
     """
 
     marginal: MarginalGaussianize = field(default_factory=MarginalGaussianize)
-    rotation: PCARotation = field(default_factory=lambda: PCARotation(whiten=False))
+    # any fitted rotation of rbig; PCARotation by default
+    rotation: Any = field(default_factory=lambda: PCARotation(whiten=False))
 
     def fit(self, X: np.ndarray, y=None) -> RBIGLayer:
         """Fit the marginal and rotation transforms to data X.
@@ -439,7 +442,7 @@ class AnnealedRBIG(TransformerMixin, BaseEstimator):
         # tc_per_layer_[0] - tc_per_layer_[-1].
         self.tc_per_layer_.append(self._total_correlation(Xt))
 
-        pbar = maybe_tqdm(
+        pbar: Any = maybe_tqdm(
             range(self.n_layers),
             verbose=self.verbose,
             level=1,
@@ -546,7 +549,9 @@ class AnnealedRBIG(TransformerMixin, BaseEstimator):
             Xt = layer.inverse_transform(Xt)
         return Xt
 
-    def fit_transform(self, X: np.ndarray, y=None) -> np.ndarray:
+    def fit_transform(  # ty: ignore[incompatible-method-override]
+        self, X: np.ndarray, y=None
+    ) -> np.ndarray:
         """Fit the model to X and return the latent-space representation.
 
         Parameters
@@ -955,7 +960,7 @@ class AnnealedRBIG(TransformerMixin, BaseEstimator):
             # value* — a global range would sweep through the off-support
             # plateau of the clipped flow and fatten the conditional tails.
             j = free_dims[0]
-            ref = self.sample(4000, random_state=rng.integers(2**31))
+            ref = self.sample(4000, random_state=int(rng.integers(2**31)))
             scale = ref[:, cond_dims].std(axis=0)
             scale[scale == 0.0] = 1.0
             dist = np.linalg.norm((ref[:, cond_dims] - x_cond) / scale, axis=1)
@@ -980,7 +985,9 @@ class AnnealedRBIG(TransformerMixin, BaseEstimator):
             return X_new
 
         # ABC nearest-neighbor regime for multiple free dimensions.
-        pool = self.sample(oversample * n_samples, random_state=rng.integers(2**31))
+        pool = self.sample(
+            oversample * n_samples, random_state=int(rng.integers(2**31))
+        )
         scale = pool[:, cond_dims].std(axis=0)
         scale[scale == 0.0] = 1.0
         dist = np.linalg.norm((pool[:, cond_dims] - x_cond) / scale, axis=1)

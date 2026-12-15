@@ -31,6 +31,7 @@ from scipy import stats
 
 from rbig._src.stiefel import wasserstein_1d
 
+
 _VALID_METRICS = ("log_likelihood", "swd", "total_correlation")
 # Whether a larger metric value indicates a better (more converged) model.
 _GREATER_IS_BETTER = {

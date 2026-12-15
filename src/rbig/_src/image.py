@@ -367,6 +367,10 @@ class ImageBijector(Bijector):
             \\longrightarrow (N, C \\cdot H \\cdot W)
     """
 
+    C_: int
+    H_: int
+    W_: int
+
     def _to_tensor(self, X: np.ndarray) -> np.ndarray:
         """Reshape flat ``(N, C*H*W)`` array to tensor ``(N, C, H, W)``.
 
@@ -1104,7 +1108,9 @@ class ImageRBIG:
     >>> import numpy as np
     >>> rng = np.random.default_rng(0)
     >>> X = rng.standard_normal((50, 64))  # 50 images, C=1, H=8, W=8
-    >>> model = ImageRBIG(n_layers=3, C=1, H=8, W=8, strategy="dct", random_state=0)
+    >>> model = ImageRBIG(
+    ...     n_layers=3, C=1, H=8, W=8, strategy="dct", random_state=0
+    ... )
     >>> model.fit(X)  # doctest: +ELLIPSIS
     ImageRBIG(...)
     >>> Xt = model.transform(X)

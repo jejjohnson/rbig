@@ -5,15 +5,15 @@
 - **Project**: rbig — Rotation-Based Iterative Gaussianization
 - **Python**: 3.12+
 - **Package Manager**: uv
-- **Layout**: flat layout (`rbig/`)
+- **Layout**: `src` layout (`src/rbig/`)
 - **Testing**: pytest
-- **Docs**: MkDocs + Material + mkdocstrings + mkdocs-jupyter
+- **Docs**: MyST (prose and notebooks) and Zensical with mkdocstrings (API reference)
 
 ## Build & Test Commands
 
 ```bash
-uv sync --all-extras --all-groups   # Install all dependencies
-make test                           # Run the unit tier
+uv sync --all-groups   # Install all dependencies
+uv run poe test                           # Run the unit tier
 uv run ruff check .                 # Lint code
 uv run ruff format .                # Format code
 ```
@@ -24,24 +24,27 @@ uv run ruff format .                # Format code
 
 ```bash
 # 1. Tests — zero failures required
-make test        # the unit tier; `make test-docs` too
+uv run poe test        # the unit tier; `uv run poe test-docs` too
 
 # 2. Lint — run on the ENTIRE repo (includes tests/)
 uv run ruff check .
 
 # 3. Format check — run on the ENTIRE repo
 uv run ruff format --check .
+
+# 4. Types
+uv run poe typecheck
 ```
 
-> **Common pitfall**: Running `ruff check rbig/` instead of `ruff check .` misses import-sorting errors in `tests/`. The CI workflow runs `ruff check .`. Always use `.` (repo root), not a subdirectory.
+> **Common pitfall**: Running `ruff check src/` instead of `ruff check .` misses import-sorting errors in `tests/`. The CI workflow runs `ruff check .`. Always use `.` (repo root), not a subdirectory.
 
 ## Key Directories
 
 | Path | Purpose |
 |------|---------|
-| `rbig/_src/` | Main package source code |
+| `src/rbig/_src/` | Main package source code |
 | `tests/` | Test suite |
-| `docs/` | Documentation (MkDocs) |
+| `docs/` | Documentation (MyST) |
 | `docs/notebooks/` | Jupyter notebooks |
 
 ## Behavioral Guidelines
@@ -62,7 +65,7 @@ Bad: "You should add validation here"
 Good: "Add validation here. Proposed implementation:"
 ```python
 if value < 0:
-    raise ValueError('Value must be non-negative')
+    raise ValueError("Value must be non-negative")
 ```
 
 ### Simplicity First

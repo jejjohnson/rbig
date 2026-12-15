@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+
 xr = pytest.importorskip("xarray")
 
 from rbig import XarrayRBIG

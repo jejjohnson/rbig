@@ -8,7 +8,7 @@ applyTo: "docs/**/*.py,docs/**/*.ipynb"
 
 Example notebooks live in `docs/notebooks/` as **jupytext percent-format `.py` files**. They are the single source of truth for all figures, tables, and timing data shown in the documentation.
 
-**Execution model**: `mkdocs-jupyter` renders notebooks with `execute: false`. Authors run notebooks locally, save artifacts to `docs/images/`, and commit both the `.py` source and the generated PNGs.
+**Execution model**: The docs build (mystmd) renders the committed notebooks without executing them. Authors run notebooks locally, save artifacts to `docs/images/`, and commit both the `.py` source and the generated PNGs.
 
 ## Directory Layout
 
@@ -129,6 +129,7 @@ For performance comparisons, use a JIT-warm-then-measure pattern:
 import time
 import jax
 
+
 def time_fn(fn, warmup=2, repeats=5):
     """JIT-compile, warm up, then time *repeats* calls (seconds)."""
     jitted = jax.jit(fn)
@@ -154,7 +155,9 @@ For comparison tables, print them in a code cell and also render as markdown:
 # %%
 # Print table for notebook execution
 for name, stats in results.items():
-    print(f"{name:20s}  time={stats['time_ms']:8.2f} ms  residual={stats['residual']:.2e}")
+    print(
+        f"{name:20s}  time={stats['time_ms']:8.2f} ms  residual={stats['residual']:.2e}"
+    )
 
 # %% [markdown]
 # | Solver | Time (ms) | Residual |
@@ -171,6 +174,7 @@ Use the non-interactive backend at the top of every notebook to avoid display is
 
 ```python
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 ```
@@ -188,5 +192,5 @@ rbig targets **Python 3.10+**. Ensure all example code is compatible with Python
 - [ ] Every saved figure followed by a markdown cell embedding it
 - [ ] Timing uses warm-up + `block_until_ready()` (if JAX)
 - [ ] Static markdown tables match printed output
-- [ ] Notebook listed in `mkdocs.yml` nav
+- [ ] Notebook listed in the `toc` of `docs/myst.yml`
 - [ ] Generated PNGs committed to `docs/images/{notebook_name}/`

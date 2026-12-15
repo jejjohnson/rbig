@@ -25,6 +25,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 from rbig._src.metrics import entropy_quantile_spacing
 from rbig._src.rotation import PCARotation
 
+
 # Differential entropy of N(0, 1); whitened axes have unit variance.
 _H_GAUSS = 0.5 * np.log(2.0 * np.pi * np.e)
 

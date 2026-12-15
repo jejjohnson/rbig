@@ -253,7 +253,7 @@ for name, model in models.items():
 # | `RandomChannelRotation` | 1x1 convolution mixing channels (image data) |
 #
 # These can be passed directly to `RBIGLayer(rotation=...)` for custom
-# pipelines. See the [API Reference](../api/reference.md) for full signatures.
+# pipelines. See the [API Reference](https://jejjohnson.github.io/rbig/reference/) for full signatures.
 
 # %% [markdown]
 # ---

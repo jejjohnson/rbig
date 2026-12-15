@@ -29,6 +29,7 @@ from rbig import (
     mutual_information_rbig,
 )
 
+
 pytestmark = pytest.mark.integration
 
 # ---------------------------------------------------------------------------

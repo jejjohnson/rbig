@@ -170,7 +170,7 @@ def max_sliced_wasserstein_directions(
     Xs = _subsample(X, n, rng)
     Zs = _subsample(Z_target, n, rng)
 
-    A = random_orthogonal_directions(d, k, random_state=rng.integers(2**31))
+    A = random_orthogonal_directions(d, k, random_state=int(rng.integers(2**31)))
     obj, grad = _kswd_objective_and_grad(A, Xs, Zs)
     history = [obj]
     eye = np.eye(d)
@@ -225,7 +225,7 @@ def max_sliced_wasserstein_directions(
     A = A[:, :k]
     if not np.isfinite(A).all():
         # Last-resort platform guard: never hand back non-finite directions.
-        A = random_orthogonal_directions(d, k, random_state=rng.integers(2**31))
+        A = random_orthogonal_directions(d, k, random_state=int(rng.integers(2**31)))
 
     if return_history:
         return A, history

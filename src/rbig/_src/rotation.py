@@ -1157,6 +1157,7 @@ class PicardRotation(RotationBijector):
             return self.ica_.transform(X)
         if self.orthogonal:
             return X @ self.W_.T  # (N, D) @ (D, D) -> (N, D)
+        assert self.K_ is not None  # set by the picard path
         return (X @ self.K_.T) @ self.W_.T
 
     def inverse_transform(self, X: np.ndarray) -> np.ndarray:
@@ -1176,6 +1177,7 @@ class PicardRotation(RotationBijector):
             return self.ica_.inverse_transform(X)
         if self.orthogonal:
             return X @ self.W_  # W_ orthogonal → W_^{-1} = W_^T
+        assert self.K_ is not None  # set by the picard path
         return (X @ np.linalg.pinv(self.W_).T) @ np.linalg.pinv(self.K_).T
 
     def get_log_det_jacobian(self, X: np.ndarray) -> np.ndarray:
