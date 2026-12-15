@@ -57,6 +57,7 @@ def _rbig_entropy(X: np.ndarray) -> float:
     return d * GAUSSIAN_1D_ENTROPY - float(np.mean(model.log_det_jacobian(X)))
 
 
+@pytest.mark.slow
 def test_entropy_gate_fast():
     """Small-n per-PR gate: half the tolerance budget of the weekly validation run."""
 

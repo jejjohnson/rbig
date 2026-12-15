@@ -30,6 +30,7 @@ FAST = {"n_layers": 25, "patience": 5, "random_state": 0}
 # ── Fast structural tests ────────────────────────────────────────────────────
 
 
+@pytest.mark.slow
 def test_cmi_non_negative_and_conditioning_removes_dependence():
     rng = np.random.default_rng(0)
     z = rng.standard_normal((1200, 1))
@@ -42,6 +43,7 @@ def test_cmi_non_negative_and_conditioning_removes_dependence():
     assert cmi < mi
 
 
+@pytest.mark.slow
 def test_dtc_non_negative_and_requires_2d():
     X, _ = make_equicorrelated_gaussian(n_samples=1200, d=3, rho=0.5, seed=0)
     assert estimate_dtc(X, **FAST) >= 0.0
@@ -49,6 +51,7 @@ def test_dtc_non_negative_and_requires_2d():
         estimate_dtc(X[:, :1], **FAST)
 
 
+@pytest.mark.slow
 def test_jsd_bounds():
     rng = np.random.default_rng(0)
     P = rng.standard_normal((1200, 2))
@@ -63,6 +66,7 @@ def test_jsd_bounds():
     assert jsd_far <= np.log(2.0)
 
 
+@pytest.mark.slow
 def test_information_measures_cache_and_consistency():
     X, _ = make_equicorrelated_gaussian(n_samples=1000, d=3, rho=0.5, seed=0)
     im = InformationMeasures(**FAST).fit(X)
@@ -84,6 +88,7 @@ def test_information_measures_requires_fit():
         InformationMeasures().entropy()
 
 
+@pytest.mark.slow
 def test_pairwise_mi_matrix_structure():
     X, _ = make_equicorrelated_gaussian(n_samples=1000, d=3, rho=0.5, seed=0)
     im = InformationMeasures(**FAST).fit(X)

@@ -151,6 +151,7 @@ def test_pipeline_gridsearch_clone():
     assert grid.best_estimator_.predict(X).shape == y.shape
 
 
+@pytest.mark.slow
 def test_transform_removes_joint_dependence():
     """Residual Gaussian-proxy TC of transformed held-out data is tiny."""
     X_train, _ = make_banana(n_samples=2000, seed=0)

@@ -73,6 +73,7 @@ def test_outlier_contamination_validation():
         RBIGOutlierDetector(contamination=0.9).fit(X)
 
 
+@pytest.mark.slow
 def test_outlier_high_d_warns():
     rng = np.random.default_rng(0)
     X = rng.standard_normal((200, 31))
@@ -221,6 +222,7 @@ def test_reducer_downstream_beats_pca():
 SEL_FAST = {"n_layers_rbig": 8, "random_state": 0}
 
 
+@pytest.mark.slow
 def test_selector_filter_finds_informative_feature():
     rng = np.random.default_rng(0)
     X = rng.standard_normal((600, 4))
@@ -232,6 +234,7 @@ def test_selector_filter_finds_informative_feature():
     assert sel.mi_scores_.argmax() == 2
 
 
+@pytest.mark.slow
 def test_selector_support_and_path_consistency():
     rng = np.random.default_rng(0)
     X = rng.standard_normal((400, 3))
@@ -267,6 +270,7 @@ def test_selector_mi_threshold_can_empty_selection():
         assert sel.transform(X).shape == (400, 0)
 
 
+@pytest.mark.slow
 def test_selector_joint_small_d():
     """Exhaustive joint selection finds the informative pair at small d."""
     rng = np.random.default_rng(0)
@@ -309,6 +313,7 @@ def test_selector_discrete_target_dithered():
     assert list(sel.get_support(indices=True)) == [1]
 
 
+@pytest.mark.slow
 def test_selector_in_pipeline_gridsearch():
     rng = np.random.default_rng(0)
     X = rng.standard_normal((300, 3))

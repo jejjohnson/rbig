@@ -435,6 +435,7 @@ def _linear_data(seed: int, n: int = 300) -> tuple[np.ndarray, np.ndarray]:
     return X, X @ np.array([1.0, -0.5, 0.2]) + 0.5 * rng.standard_normal(n)
 
 
+@pytest.mark.slow
 def test_diagnostics_delegation_and_attributes():
     X, y = _linear_data(0)
     diag = ResidualDiagnostics(LinearRegression(), n_layers_rbig=3, random_state=0).fit(
@@ -449,6 +450,7 @@ def test_diagnostics_delegation_and_attributes():
     assert diag.residuals_.shape == (X.shape[0],)
 
 
+@pytest.mark.slow
 def test_diagnostics_report():
     X, y = _linear_data(1)
     diag = ResidualDiagnostics(LinearRegression(), n_layers_rbig=3, random_state=0).fit(
@@ -460,6 +462,7 @@ def test_diagnostics_report():
         diag.diagnostic_report(feature_names=["only-one"])
 
 
+@pytest.mark.slow
 def test_diagnostics_cv_path():
     X, y = _linear_data(2)
     diag = ResidualDiagnostics(
@@ -468,6 +471,7 @@ def test_diagnostics_cv_path():
     assert np.isfinite(diag.specification_score_)
 
 
+@pytest.mark.slow
 def test_diagnostics_nested_params_gridsearch():
     X, y = _linear_data(3, n=200)
     grid = GridSearchCV(

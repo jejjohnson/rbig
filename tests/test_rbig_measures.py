@@ -123,6 +123,7 @@ class TestMutualInformationRbigReduction:
 
 
 class TestKLDivergenceRbigReduction:
+    @pytest.mark.slow
     def test_returns_float(self, simple_2d):
         model = AnnealedRBIG(**_FAST)
         model.fit(simple_2d)
@@ -157,6 +158,7 @@ class TestEstimateMI:
 
 
 class TestEstimateKLD:
+    @pytest.mark.slow
     def test_same_distribution_near_zero(self):
         rng = np.random.RandomState(42)
         X = rng.randn(300, 2)

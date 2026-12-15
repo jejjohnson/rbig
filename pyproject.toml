@@ -73,7 +73,8 @@ docs = [
 ]
 
 [tool.pytest.ini_options]
-xfail_strict = true
+# xfail stays non-strict: the scikit-learn compliance xfails in
+# tests/test_sklearn_compliance.py are environment-conditional by design.
 filterwarnings = ["error", "ignore::DeprecationWarning"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--tb=short"]

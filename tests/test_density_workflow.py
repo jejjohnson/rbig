@@ -46,6 +46,7 @@ def test_sample_conditional_matches_analytic_gaussian(rho_gaussian_model):
     assert cond.var() == pytest.approx(1 - rho**2, rel=0.10)
 
 
+@pytest.mark.slow
 def test_sample_conditional_abc_regime():
     """Multi-free-dim regime: conditioned dims exact, shape right, finite."""
     rng = np.random.default_rng(0)
