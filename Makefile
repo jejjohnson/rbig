@@ -61,10 +61,10 @@ check-env-%:
 # ---------------------------------------------------------------------------
 # Phony declarations
 # ---------------------------------------------------------------------------
-.PHONY: help install init lint format test test-cov \
-        precommit build clean version \
-        docs docs-serve docs-deploy docs-clean \
-        uv-format uv-lint uv-test uv-pre-commit uv-sync
+.PHONY: test test-docs test-extended test-all help install init lint format test-cov \
+ precommit build clean version \
+ docs docs-serve docs-deploy docs-clean \
+ uv-format uv-lint uv-test uv-pre-commit uv-sync
 
 .DEFAULT_GOAL := help
 
@@ -123,10 +123,25 @@ format: ## Format code with ruff (format + auto-fix) — entire repo
 ##@ Testing
 # ===========================================================================
 
-test: ## Run tests with pytest (no coverage)
-	@printf "$(YELLOW)>>> Running tests (no coverage)...$(RESET)\n"
-	uv run pytest -v
-	@printf "$(GREEN)>>> Tests passed!$(RESET)\n"
+test: ## 🧪 Run the unit tier: unmarked tests, no coverage
+	@printf "$(YELLOW)>>> Running the unit tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run unit
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
+
+test-docs: ## 📚 Run the tests that read a README, a page or a notebook
+	@printf "$(YELLOW)>>> Running the docs tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run docs
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
+
+test-extended: ## 🐢 Run the slow and integration tests (CI runs them after the merge)
+	@printf "$(YELLOW)>>> Running the extended tests...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run extended
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
+
+test-all: ## 🧪 Run every tier, validation included
+	@printf "$(YELLOW)>>> Running every test...$(RESET)\n"
+	uv run --script .github/scripts/ci.py run all
+	@printf "$(GREEN)>>> ✅ Passed!$(RESET)\n"
 
 test-cov: ## Run tests with coverage report
 	@printf "$(YELLOW)>>> Running tests with coverage...$(RESET)\n"

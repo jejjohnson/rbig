@@ -73,3 +73,19 @@ def golden(request):
         np.testing.assert_allclose(np.asarray(array), pinned, rtol=rtol, atol=atol)
 
     return _check
+
+
+# ── Slow scikit-learn compliance cases ────────────────────────────────────────
+
+# `parametrize_with_checks` generates one test per (estimator, check), so the
+# expensive estimators are marked here by id: each fits RBIG inside every check
+# (30 to 330 s of the unit tier apiece). The other ~280 cases stay in it.
+_SLOW_COMPLIANCE = {"ResidualDiagnostics", "RBIGBayesClassifier", "RBIGMISelector"}
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if getattr(item, "originalname", None) != "test_full_sklearn_compliance":
+            continue
+        if item.callspec.id.partition("(")[0] in _SLOW_COMPLIANCE:
+            item.add_marker(pytest.mark.slow)

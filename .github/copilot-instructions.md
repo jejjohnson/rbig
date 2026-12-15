@@ -3,7 +3,7 @@
 ## Project Overview
 
 - **Project**: rbig — Rotation-Based Iterative Gaussianization
-- **Python**: 3.10+
+- **Python**: 3.12+
 - **Package Manager**: uv
 - **Layout**: flat layout (`rbig/`)
 - **Testing**: pytest
@@ -13,7 +13,7 @@
 
 ```bash
 uv sync --all-extras --all-groups   # Install all dependencies
-uv run pytest tests -v              # Run tests
+make test                           # Run the unit tier
 uv run ruff check .                 # Lint code
 uv run ruff format .                # Format code
 ```
@@ -24,7 +24,7 @@ uv run ruff format .                # Format code
 
 ```bash
 # 1. Tests — zero failures required
-uv run pytest tests -v
+make test        # the unit tier; `make test-docs` too
 
 # 2. Lint — run on the ENTIRE repo (includes tests/)
 uv run ruff check .

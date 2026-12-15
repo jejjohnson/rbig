@@ -26,3 +26,5 @@ code_through/
 
 # Plans (tracked via GitHub issues, not committed)
 .plans/
+ci-reports/
+.jax-cache/

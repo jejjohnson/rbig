@@ -30,6 +30,7 @@ FAST = {"n_layers": 25, "patience": 5, "random_state": 0}
 # ── Fast structural tests ────────────────────────────────────────────────────
 
 
+@pytest.mark.slow
 def test_cmi_non_negative_and_conditioning_removes_dependence():
     rng = np.random.default_rng(0)
     z = rng.standard_normal((1200, 1))
@@ -42,6 +43,7 @@ def test_cmi_non_negative_and_conditioning_removes_dependence():
     assert cmi < mi
 
 
+@pytest.mark.slow
 def test_dtc_non_negative_and_requires_2d():
     X, _ = make_equicorrelated_gaussian(n_samples=1200, d=3, rho=0.5, seed=0)
     assert estimate_dtc(X, **FAST) >= 0.0
@@ -49,6 +51,7 @@ def test_dtc_non_negative_and_requires_2d():
         estimate_dtc(X[:, :1], **FAST)
 
 
+@pytest.mark.slow
 def test_jsd_bounds():
     rng = np.random.default_rng(0)
     P = rng.standard_normal((1200, 2))
@@ -63,6 +66,7 @@ def test_jsd_bounds():
     assert jsd_far <= np.log(2.0)
 
 
+@pytest.mark.slow
 def test_information_measures_cache_and_consistency():
     X, _ = make_equicorrelated_gaussian(n_samples=1000, d=3, rho=0.5, seed=0)
     im = InformationMeasures(**FAST).fit(X)
@@ -84,6 +88,7 @@ def test_information_measures_requires_fit():
         InformationMeasures().entropy()
 
 
+@pytest.mark.slow
 def test_pairwise_mi_matrix_structure():
     X, _ = make_equicorrelated_gaussian(n_samples=1000, d=3, rho=0.5, seed=0)
     im = InformationMeasures(**FAST).fit(X)
@@ -107,7 +112,7 @@ def test_clamping_warns_on_large_violation():
 # ── Statistical analytic gates ───────────────────────────────────────────────
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_mi_gaussian_analytic_values():
     for rho, truth in [(0.5, gaussian_mi(0.5)), (0.8, gaussian_mi(0.8))]:
 
@@ -120,7 +125,7 @@ def test_mi_gaussian_analytic_values():
         )
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_mi_invariant_under_monotone_transforms():
     """The killer property Pearson fails: MI(exp(X); Y) == MI(X; Y)."""
     X, _meta = make_equicorrelated_gaussian(n_samples=5000, d=2, rho=0.8, seed=0)
@@ -130,7 +135,7 @@ def test_mi_invariant_under_monotone_transforms():
         assert transformed == pytest.approx(base, abs=0.05), name
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_tc_equicorrelated_analytic():
     def estimate(seed: int) -> float:
         X, _ = make_equicorrelated_gaussian(n_samples=5000, d=3, rho=0.5, seed=seed)
@@ -139,7 +144,7 @@ def test_tc_equicorrelated_analytic():
     assert_close_stat(estimate, 0.3466, seeds=(0, 1, 2), tol=0.05, label="TC d=3")
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_o_information_signs():
     rng = np.random.default_rng(0)
     # Redundancy: three noisy copies of one source -> positive Omega.
