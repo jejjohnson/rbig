@@ -163,7 +163,7 @@ def test_transform_removes_joint_dependence():
     assert residual_tc < 0.02
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_downstream_svc_improves_on_rings():
     """RBF-SVC accuracy on rings improves materially after Gaussianization.
 

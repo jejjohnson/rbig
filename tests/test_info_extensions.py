@@ -107,7 +107,7 @@ def test_clamping_warns_on_large_violation():
 # ── Statistical analytic gates ───────────────────────────────────────────────
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_mi_gaussian_analytic_values():
     for rho, truth in [(0.5, gaussian_mi(0.5)), (0.8, gaussian_mi(0.8))]:
 
@@ -120,7 +120,7 @@ def test_mi_gaussian_analytic_values():
         )
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_mi_invariant_under_monotone_transforms():
     """The killer property Pearson fails: MI(exp(X); Y) == MI(X; Y)."""
     X, _meta = make_equicorrelated_gaussian(n_samples=5000, d=2, rho=0.8, seed=0)
@@ -130,7 +130,7 @@ def test_mi_invariant_under_monotone_transforms():
         assert transformed == pytest.approx(base, abs=0.05), name
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_tc_equicorrelated_analytic():
     def estimate(seed: int) -> float:
         X, _ = make_equicorrelated_gaussian(n_samples=5000, d=3, rho=0.5, seed=seed)
@@ -139,7 +139,7 @@ def test_tc_equicorrelated_analytic():
     assert_close_stat(estimate, 0.3466, seeds=(0, 1, 2), tol=0.05, label="TC d=3")
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_o_information_signs():
     rng = np.random.default_rng(0)
     # Redundancy: three noisy copies of one source -> positive Omega.

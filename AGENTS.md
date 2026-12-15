@@ -75,7 +75,7 @@ For multi-step tasks, state a brief plan:
 
 **All agents must** verify that every one of the following passes before creating a commit or reporting progress. No exceptions.
 
-1. **Tests** – `uv run pytest -q` must have 0 failures.
+1. **Tests** – `make test` (the unit tier) and `make test-docs` must have 0 failures; run `make test-extended` too when your change touches code the slow and integration tiers cover.
 2. **Lint** – `uv run ruff check .` must report no issues.
 3. **Format** – `uv run ruff format --check .` must report no files to reformat.
 
@@ -83,11 +83,30 @@ For multi-step tasks, state a brief plan:
 
 > **Reminder**: `ruff check .` lints the entire repo, including `tests/` and `scripts/`. CI runs this same command, so always run it from the repo root before committing.
 
+## Test tiers
+
+The tiers, their names and the workflows are the same in every repository of the stack; the rules are in geostack's [testing strategy](https://github.com/jejjohnson/geostack/blob/main/docs/design/testing_strategy.md).
+
+- **Unmarked (unit):** offline, deterministic, at most 5 s. CI fails an unmarked test that takes longer when the pull request changes its file, and lists the others in the job summary.
+- **`@pytest.mark.docs`:** reads a README, a docs page, a notebook or a skill card. A docs-only pull request runs only these, so CI fails an unmarked test that opens such a file.
+- **`@pytest.mark.slow`:** correct but over 5 s. Make it smaller first. For a parametrised test, mark only the expensive cases (`pytest.param(..., marks=pytest.mark.slow)`).
+- **`@pytest.mark.integration`:** an end-to-end workflow, such as an accuracy test on a known distribution, or several stack libraries together.
+- **`@pytest.mark.validation`:** compares with a reference outside the repository: large-n statistical gates against analytic truth, published numbers, another implementation. Tolerances follow `tests/truth.py`; a flaky test gets a wider documented tolerance or a bigger n, never a retry.
+
+| Event | Tiers |
+|---|---|
+| Pull request | unit and docs, by what changed |
+| Pull request with the `ci:full` label | slow and integration too |
+| Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
+| Weekly (`full-tests.yml`) | all, on the lowest and the newest Python |
+
+`make test`, `make test-docs`, `make test-extended` and `make test-all` run the tiers locally. Coverage of the unit tier is gated by `fail_under` in `pyproject.toml`, a ratchet that is never lowered to make a PR pass. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
+
 ## Development Environment
 
 **IMPORTANT**: Always use `uv run` when running Python tools or scripts (e.g., `pytest`, `python`, `ruff`, `mkdocs`, `pre-commit`) so they run in the project environment. You do **not** need `uv run` for non-Python shell commands (e.g., `git`, `ls`, `cat`). Do NOT use the system Python directly.
 
-This project targets **Python 3.10+**.
+This project targets **Python 3.12+**.
 
 ## Pull Request Descriptions
 

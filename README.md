@@ -149,7 +149,7 @@ rbig/
 git clone https://github.com/jejjohnson/rbig.git
 cd rbig
 make install      # install all dependency groups + pre-commit hooks
-make test         # run tests
+make test         # run the unit tier
 make docs-serve   # preview docs locally
 ```
 
@@ -160,7 +160,7 @@ All common tasks are available via `make`:
 | `make help` | Print all targets with descriptions |
 | `make install` | Install all dependency groups via uv |
 | `make init` | Bootstrap `.env` from `.env.example` |
-| `make test` | Run tests (no coverage) |
+| `make test` | Run the unit tier (no coverage) |
 | `make test-cov` | Run tests with coverage report |
 | `make lint` | Lint with ruff (no autofix) |
 | `make format` | Format with ruff (format + autofix) |
@@ -179,7 +179,8 @@ All common tasks are available via `make`:
 
 | Workflow | File | Trigger | What it does |
 |----------|------|---------|-------------|
-| Tests | `ci.yml` | push / PR to main | pytest (with coverage XML report) |
+| Tests | `ci.yml` | push to main / PR | the unit and docs tiers by what changed, plus slow and integration on main or with the `ci:full` label (coverage XML report) |
+| Full tests | `full-tests.yml` | weekly | every tier, validation included, on the lowest and the newest Python |
 | Lint | `lint.yml` | push / PR to main | `ruff check` + `ruff format --check` |
 | Deploy Docs | `docs.yml` | push to main | `mkdocs gh-deploy` |
 | Release Please | `release-please.yml` | push to main | automated release PR + changelog |

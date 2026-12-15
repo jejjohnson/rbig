@@ -7,13 +7,11 @@ authors = [
 ]
 license = { text = "MIT" }
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 keywords = ["gaussianization", "density estimation", "information theory", "generative modeling"]
 classifiers = [
     "Topic :: Scientific/Engineering",
     "Topic :: Software Development :: Libraries",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: MacOS",
@@ -75,13 +73,15 @@ docs = [
 ]
 
 [tool.pytest.ini_options]
+xfail_strict = true
 filterwarnings = ["error", "ignore::DeprecationWarning"]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers", "--tb=short", "-m", "not integration and not statistical"]
+addopts = ["-ra", "--strict-markers", "--tb=short"]
 markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: accuracy tests on known distributions — expensive, run with 'pytest -m integration'",
-    "statistical: large-n statistical assertions — run nightly with 'pytest -m statistical'",
+    "docs: reads a README, a docs page, a notebook or a skill card",
+    "slow: correct but over the 5 s unit budget; runs after the merge",
+    "integration: an end-to-end workflow, or several stack libraries together; runs after the merge",
+    "validation: compares with a reference outside the repository; runs weekly",
 ]
 
 [tool.ruff]
@@ -89,6 +89,8 @@ fix = true
 line-length = 88
 target-version = "py310"
 exclude = ["docs/", "notebooks/"]
+# Synced from pypackage_template; change it there.
+extend-exclude = [".github/scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -138,6 +140,10 @@ force-sort-within-sections = true
 
 [tool.ruff.format]
 docstring-code-format = true
+
+[tool.geostack.ci]
+sync = ["--extra", "test"]
+pytest = ["-n", "auto"]
 
 [tool.coverage.report]
 fail_under = 50

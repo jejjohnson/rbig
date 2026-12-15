@@ -132,7 +132,7 @@ def test_sample_jitter_perturbs_without_changing_distribution():
 # ── Generative quality (statistical lane) ────────────────────────────────────
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_two_sample_classifier_cannot_distinguish_samples():
     """GBM AUC distinguishing generated from real banana data is ~chance."""
     from sklearn.ensemble import GradientBoostingClassifier
@@ -160,7 +160,7 @@ def test_two_sample_classifier_cannot_distinguish_samples():
     assert np.mean(aucs) <= 0.57
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_marginal_ks_between_samples_and_data():
     X_real, _ = make_banana(n_samples=3000, seed=0)
     model = AnnealedRBIG(n_layers=20, random_state=0).fit(X_real)

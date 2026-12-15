@@ -102,7 +102,7 @@ def test_outlier_pipeline_and_gridsearch():
     assert grid.best_params_["det__contamination"] in (0.05, 0.1)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_outlier_roc_auc_vs_isolation_forest():
     """ROC-AUC >= 0.90 on the zoo, and within 0.02 of IsolationForest."""
     from sklearn.ensemble import IsolationForest
@@ -193,7 +193,7 @@ def test_reducer_validation():
         RBIGReducer(n_components=99).fit(X)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_reducer_downstream_beats_pca():
     """LR on RBIGReducer output >= LR on PCA output (mode-label task)."""
     from sklearn.decomposition import PCA
@@ -324,7 +324,7 @@ def test_selector_in_pipeline_gridsearch():
     assert grid.best_estimator_.predict(X).shape == y.shape
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_selector_xor_synergy_is_a_documented_limitation():
     """Pinned finding: RBIG-MI is blind to pure XOR synergy.
 
@@ -367,7 +367,7 @@ def test_selector_xor_synergy_is_a_documented_limitation():
     assert pair_mi < 0.05
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_selector_mrmr_avoids_duplicate():
     """mrmr picks a duplicated informative feature at most once."""
     rng = np.random.default_rng(0)
@@ -388,7 +388,7 @@ def test_selector_mrmr_avoids_duplicate():
     assert {0, 3} == set(filt.selected_features_)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_selector_recovery_vs_selectkbest():
     """greedy recovers >= 4/5 informative features on make_regression."""
     from sklearn.datasets import make_regression

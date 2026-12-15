@@ -58,7 +58,7 @@ def _rbig_entropy(X: np.ndarray) -> float:
 
 
 def test_entropy_gate_fast():
-    """Small-n per-PR gate: half the tolerance budget of the nightly run."""
+    """Small-n per-PR gate: half the tolerance budget of the weekly validation run."""
 
     def estimate(seed: int) -> float:
         x = np.random.default_rng(seed).standard_normal((2000, 1))
@@ -69,7 +69,7 @@ def test_entropy_gate_fast():
     )
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 @pytest.mark.parametrize(
     ("sampler", "truth", "tol"),
     [
@@ -93,7 +93,7 @@ def test_entropy_gate_statistical(sampler, truth, tol):
     assert_close_stat(estimate, truth, tol=tol, label="1-D entropy")
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_joint_entropy_correlated_gaussian():
     rho = 0.8
     cov = np.array([[1.0, rho], [rho, 1.0]])
@@ -115,7 +115,7 @@ def _grid_integral(model, X: np.ndarray, n_grid: int = 300) -> float:
     return float(density.sum() * (grid[1] - grid[0]) ** 2)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_density_integrates_to_one_shallow():
     """exp(score_samples) integrates to ~1 for a shallow flow."""
     X, _ = make_banana(n_samples=2000, seed=0)
@@ -123,7 +123,7 @@ def test_density_integrates_to_one_shallow():
     assert _grid_integral(model, X) == pytest.approx(1.0, abs=0.03)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_density_normalization_degrades_with_depth():
     """Pinned finding: clipped empirical marginals leak mass with depth.
 

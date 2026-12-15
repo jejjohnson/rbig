@@ -1,7 +1,7 @@
 """P3 estimator batch: RBIGKMeans (#127), RBIGBayesClassifier (#129),
 ResidualDiagnostics (#130), RBIGFairTransformer (#131).
 
-Fast tests cover API contracts and behavior; ``@pytest.mark.statistical``
+Fast tests cover API contracts and behavior; ``@pytest.mark.validation``
 tests pin the quality claims (and the honest limitations) with seed-mean
 gates.  Every numeric gate documents the observed values it was derived
 from.
@@ -157,7 +157,7 @@ def test_kmeans_pipeline():
     assert labels.shape == (X.shape[0],)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_kmeans_ari_improvement_on_elongated():
     """RBIGKMeans beats raw KMeans by >= 0.15 ARI on elongated clusters.
 
@@ -177,7 +177,7 @@ def test_kmeans_ari_improvement_on_elongated():
     assert np.mean(aris) >= 0.25, aris
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_kmeans_over_gaussianization_limitation_pin():
     """Pinned limitation: Gaussianize-then-cluster LOSES to raw KMeans on
     well-separated axis-aligned modes.
@@ -204,7 +204,7 @@ def test_kmeans_over_gaussianization_limitation_pin():
     assert np.mean(rbig_ari) <= 0.7, rbig_ari  # documents the failure mode
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_kmeans_silhouette_in_z_prefers_true_k():
     """Z-space silhouette prefers k=3 over k=2 on 3 elongated clusters.
 
@@ -306,7 +306,7 @@ def test_classifier_small_class_kde_fallback_warns():
     assert clf.predict(X).shape == (X.shape[0],)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_classifier_nonlinear_boundaries_beat_lda_qda():
     """Held-out accuracy on rings/bananas vs LDA/QDA.
 
@@ -338,7 +338,7 @@ def test_classifier_nonlinear_boundaries_beat_lda_qda():
     assert np.mean(ban_rbig) >= np.mean(ban_qda) + 0.02, (ban_rbig, ban_qda)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_classifier_calibration_on_bananas():
     """Brier score beats QDA and the reliability slope is near 1.
 
@@ -359,7 +359,7 @@ def test_classifier_calibration_on_bananas():
     assert 0.8 <= slope <= 1.2, slope
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_classifier_gaussian_sanity_matches_lda():
     """On truly Gaussian shared-covariance classes, stays close to LDA.
 
@@ -391,7 +391,7 @@ def test_classifier_gaussian_sanity_matches_lda():
     assert max(gaps) <= 0.03, gaps
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_classifier_small_class_beats_chance():
     """The KDE-fallback path still classifies far above chance.
 
@@ -407,7 +407,7 @@ def test_classifier_small_class_beats_chance():
     assert clf.score(Xt, meta_t["labels"]) >= 0.65
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_classifier_log_likelihood_monotone_in_depth():
     """Held-out mean log p(y|x) improves with depth up to convergence.
 
@@ -479,7 +479,7 @@ def test_diagnostics_nested_params_gridsearch():
     assert set(grid.best_params_) == {"estimator__alpha"}
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_diagnostics_detects_quadratic_and_ranks_models():
     """Missed x0² structure: named, quantified, and gone under GBM.
 
@@ -513,7 +513,7 @@ def test_diagnostics_detects_quadratic_and_ranks_models():
         )
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_diagnostics_heteroskedasticity():
     """y = x + |x|·eps flags heteroskedasticity; the control does not.
 
@@ -536,7 +536,7 @@ def test_diagnostics_heteroskedasticity():
     assert np.mean(controls) <= 0.03, controls
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_diagnostics_well_specified_null():
     """OLS on linear-Gaussian data: all three diagnostics near zero.
 
@@ -705,7 +705,7 @@ def _mmd_rbf(X0: np.ndarray, X1: np.ndarray, gamma: float) -> float:
     return float(k(X0, X0).mean() + k(X1, X1).mean() - 2 * k(X0, X1).mean())
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_fair_variance_leak_projection_vs_transport():
     """The reason this estimator exists (issue #131 headline criterion).
 
@@ -728,7 +728,7 @@ def test_fair_variance_leak_projection_vs_transport():
     assert auc_tran <= 0.55, auc_tran
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_fair_transport_distributional_guarantee():
     """After transport the groups match distributionally: per-dimension
     KS p > 0.01 and MMD below the 95th permutation percentile.
@@ -759,7 +759,7 @@ def test_fair_transport_distributional_guarantee():
     assert observed <= np.quantile(null, 0.95), (observed, np.quantile(null, 0.95))
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_fair_utility_preservation():
     """On I(A;Y)=0 data, removal costs (almost) no task signal.
 
@@ -787,7 +787,7 @@ def test_fair_utility_preservation():
         assert _a_pred_auc(out, A) <= 0.55, strategy
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_fair_transport_pointwise_coherence():
     """Shared rotation frames keep transport ≈ identity on matching dims.
 
@@ -808,7 +808,7 @@ def test_fair_transport_pointwise_coherence():
         assert r >= 0.9, (j, r)
 
 
-@pytest.mark.statistical
+@pytest.mark.validation
 def test_fair_alpha_sweep_monotone():
     """A-predictability decreases monotonically in alpha; task AUC holds.
 
