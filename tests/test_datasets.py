@@ -18,6 +18,7 @@ from rbig import (
 )
 from tests.truth import GAUSSIAN_1D_ENTROPY, equicorr_tc, gaussian_entropy, gaussian_mi
 
+
 GENERATORS = [
     make_banana,
     make_rings,

@@ -33,6 +33,7 @@ from rbig import (
     make_rings,
 )
 
+
 # The registry of public estimators under full compliance, and the only
 # sanctioned place to skip a check: map check name -> documented reason.
 ESTIMATOR_REGISTRY = [

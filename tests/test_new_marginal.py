@@ -11,6 +11,7 @@ from rbig import (
     make_cdf_monotonic,
 )
 
+
 # ── Gaussianizer tests ────────────────────────────────────────────────────
 
 

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+
 if TYPE_CHECKING:
     from rbig._src.model import AnnealedRBIG
 
@@ -537,7 +538,11 @@ def information_summary(model: AnnealedRBIG, X: np.ndarray) -> dict:
     Examples
     --------
     >>> summary = information_summary(fitted_model, X)
-    >>> set(summary.keys()) == {"entropy", "total_correlation", "neg_log_likelihood"}
+    >>> set(summary.keys()) == {
+    ...     "entropy",
+    ...     "total_correlation",
+    ...     "neg_log_likelihood",
+    ... }
     True
     """
     from rbig._src.densities import marginal_entropy as _marginal_entropy

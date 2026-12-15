@@ -510,7 +510,9 @@ def mutual_information_gaussian(
     >>> # Block-diagonal joint covariance → MI = 0
     >>> cov_X = np.eye(2)
     >>> cov_Y = np.eye(2)
-    >>> cov_XY = np.block([[cov_X, np.zeros((2, 2))], [np.zeros((2, 2)), cov_Y]])
+    >>> cov_XY = np.block(
+    ...     [[cov_X, np.zeros((2, 2))], [np.zeros((2, 2)), cov_Y]]
+    ... )
     >>> mi = mutual_information_gaussian(cov_X, cov_Y, cov_XY)
     >>> np.isclose(mi, 0.0, atol=1e-10)
     True
@@ -971,7 +973,9 @@ def dirichlet(
     --------
     >>> import numpy as np
     >>> from rbig._src.parametric import dirichlet
-    >>> x = dirichlet(n_samples=200, alpha=np.array([1.0, 2.0, 3.0]), random_state=8)
+    >>> x = dirichlet(
+    ...     n_samples=200, alpha=np.array([1.0, 2.0, 3.0]), random_state=8
+    ... )
     >>> x.shape
     (200, 3)
     >>> np.allclose(x.sum(axis=1), 1.0)

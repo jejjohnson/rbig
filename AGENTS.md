@@ -75,11 +75,10 @@ For multi-step tasks, state a brief plan:
 
 **All agents must** verify that every one of the following passes before creating a commit or reporting progress. No exceptions.
 
-1. **Tests** – `make test` (the unit tier) and `make test-docs` must have 0 failures; run `make test-extended` too when your change touches code the slow and integration tiers cover.
+1. **Tests** – `uv run poe test` (the unit tier) and `uv run poe test-docs` must have 0 failures; run `uv run poe test-extended` too when your change touches code the slow and integration tiers cover.
 2. **Lint** – `uv run ruff check .` must report no issues.
 3. **Format** – `uv run ruff format --check .` must report no files to reformat.
-
-> **Note**: Type checking (e.g., `mypy`) is not yet configured for this project. It will be added in the future. Once enabled, agents must also pass the type checker before committing.
+4. **Types** – `uv run poe typecheck` must report no errors.
 
 > **Reminder**: `ruff check .` lints the entire repo, including `tests/` and `scripts/`. CI runs this same command, so always run it from the repo root before committing.
 
@@ -100,11 +99,11 @@ The tiers, their names and the workflows are the same in every repository of the
 | Push to main, or `gh workflow run ci.yml --ref <branch>` | unit, docs, slow, integration |
 | Weekly (`full-tests.yml`) | all, on the lowest and the newest Python |
 
-`make test`, `make test-docs`, `make test-extended` and `make test-all` run the tiers locally. Coverage of the unit tier is gated by `fail_under` in `pyproject.toml`, a ratchet that is never lowered to make a PR pass. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
+`uv run poe test`, `uv run poe test-docs`, `uv run poe test-extended` and `uv run poe test-all` run the tiers locally. Coverage of the unit tier is gated by `fail_under` in `pyproject.toml`, a ratchet that is never lowered to make a PR pass. `uv run --script .github/scripts/ci.py plan origin/main` shows what a branch would run. What differs from other repositories goes in `[tool.geostack.ci]` in `pyproject.toml`; `ci.yml` and the `ci*.py` scripts are synced from pypackage_template and are never edited here.
 
 ## Development Environment
 
-**IMPORTANT**: Always use `uv run` when running Python tools or scripts (e.g., `pytest`, `python`, `ruff`, `mkdocs`, `pre-commit`) so they run in the project environment. You do **not** need `uv run` for non-Python shell commands (e.g., `git`, `ls`, `cat`). Do NOT use the system Python directly.
+**IMPORTANT**: Always use `uv run` when running Python tools or scripts (e.g., `pytest`, `python`, `ruff`, `zensical`, `pre-commit`) so they run in the project environment. You do **not** need `uv run` for non-Python shell commands (e.g., `git`, `ls`, `cat`). Do NOT use the system Python directly.
 
 This project targets **Python 3.12+**.
 
@@ -149,14 +148,15 @@ Plans and design documents go in `.plans/` (gitignored, never committed). If a p
 
 ## Documentation
 
-This repo uses **MkDocs + Material + mkdocstrings + mkdocs-jupyter** for documentation.
+Two tools build one site: [mystmd](https://mystmd.org) builds the prose and the notebooks (`docs/myst.yml`), and [Zensical](https://zensical.org) with mkdocstrings builds the API reference from `docs/api/` (`mkdocs.yml`), served at `/reference/`. `docs/README.md` explains the split.
 
-- **Serve locally**: `uv run --group docs mkdocs serve`
-- **Build static site**: `uv run --group docs mkdocs build`
-- **Deploy to GitHub Pages**: `uv run --group docs mkdocs gh-deploy --force`
-- **Auto-deploy**: the `.github/workflows/docs.yml` workflow deploys automatically on every push to `main`
+- **Build the site and check every link**: `uv run poe docs`
+- **Preview it**: `uv run poe docs-serve`
+- **Deploy**: the `.github/workflows/pages.yml` workflow deploys on every push to `main`
 
-When writing docstrings, use **Google style** (enforced by `mkdocstrings` config).
+A page is built only once it is in the `toc` of `docs/myst.yml`. The prose is MyST: write `:::{note} Title`, never `!!! note`, which MyST prints as plain text, and link to an API object with ``[`AnnealedRBIG`](xref:api#rbig.AnnealedRBIG)``.
+
+When writing docstrings, use **NumPy style**, as the whole package does and as `mkdocs.yml` renders it.
 
 Notebooks in `docs/` may be stored as `.ipynb` files or as `jupytext`-paired `.py` files.
 

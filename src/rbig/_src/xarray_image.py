@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+
 if TYPE_CHECKING:
     import xarray as xr
 
@@ -228,10 +229,7 @@ def xr_apply_rbig(
     X = da.values
     original_shape = X.shape
     # Collapse leading spatial axes into the sample axis if ndim > 2
-    if X.ndim > 2:
-        X_2d = X.reshape(-1, X.shape[-1])  # (n_pixels, n_features)
-    else:
-        X_2d = X  # already (n_samples, n_features)
+    X_2d = X.reshape(-1, X.shape[-1]) if X.ndim > 2 else X  # (n_samples, n_features)
 
     Xt = model.transform(X_2d)  # (n_samples, n_features) → transformed
     Xt = Xt.reshape(original_shape)  # restore original spatial structure

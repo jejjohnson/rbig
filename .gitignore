@@ -18,7 +18,9 @@ code_through/
 *.csv
 
 \.eggs/
-\site/
+/site/
+/public/
+docs/_build/
 *.md.tmp
 
 # Local environment (secrets/tokens)

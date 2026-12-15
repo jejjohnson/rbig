@@ -20,6 +20,7 @@ from rbig import estimate_mi
 
 from ._report import Section, Table, fmt
 
+
 _KW = {"n_layers": 12, "tol": 1e-3, "patience": 3, "random_state": 0}
 
 

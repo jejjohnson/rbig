@@ -191,8 +191,8 @@ def test_ica_rotation_non_orthogonal_log_det(simple_5d):
 def test_ica_rotation_fastica_fallback(simple_2d):
     """ICARotation works via FastICA when picard is not available."""
     import sys
-    from unittest.mock import patch
     import warnings
+    from unittest.mock import patch
 
     from sklearn.exceptions import ConvergenceWarning
 
@@ -209,8 +209,8 @@ def test_ica_rotation_fastica_fallback(simple_2d):
 def test_ica_rotation_fastica_transform_inverse(simple_2d):
     """FastICA fallback: transform + inverse_transform roundtrip."""
     import sys
-    from unittest.mock import patch
     import warnings
+    from unittest.mock import patch
 
     from sklearn.exceptions import ConvergenceWarning
 
@@ -228,8 +228,8 @@ def test_ica_rotation_fastica_transform_inverse(simple_2d):
 def test_ica_rotation_fastica_log_det(simple_2d):
     """FastICA fallback: log_det_jacobian returns finite values."""
     import sys
-    from unittest.mock import patch
     import warnings
+    from unittest.mock import patch
 
     from sklearn.exceptions import ConvergenceWarning
 

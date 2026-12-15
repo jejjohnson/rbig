@@ -28,12 +28,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+
 if TYPE_CHECKING:
     from rbig._src.model import AnnealedRBIG
 
 import numpy as np
 
 from rbig._src.densities import kl_to_standard_normal, marginal_entropy
+
 
 # ---------------------------------------------------------------------------
 # Level 1 — pre-fitted models

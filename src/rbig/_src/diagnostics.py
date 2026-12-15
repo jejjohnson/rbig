@@ -212,7 +212,7 @@ class ResidualDiagnostics(MetaEstimatorMixin, RegressorMixin, BaseEstimator):
         X = validate_data(self, X, reset=False)
         return self.estimator_.predict(X)
 
-    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:  # ty: ignore[incompatible-method-override]
         """Delegate to the wrapped estimator's ``score``.
 
         Parameters

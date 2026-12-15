@@ -12,6 +12,43 @@
       show_root_heading: true
       members_order: source
 
+## Estimators
+
+::: rbig.RBIGOutlierDetector
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: rbig.RBIGReducer
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: rbig.RBIGMISelector
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: rbig.RBIGKMeans
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: rbig.RBIGBayesClassifier
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: rbig.RBIGFairTransformer
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: rbig.ResidualDiagnostics
+    options:
+      show_root_heading: true
+      members_order: source
+
 ## Sliced Gaussianization
 
 ::: rbig.GIS

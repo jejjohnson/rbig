@@ -8,9 +8,11 @@ fed to RBIG, and then reconstructed back into the original xarray structure.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from contextlib import suppress
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
+
 
 if TYPE_CHECKING:
     import xarray as xr
@@ -106,7 +108,7 @@ def xr_st_to_matrix(
         }
     else:
         if feature_vars is None:
-            feature_vars = list(ds.data_vars)
+            feature_vars = cast("list[str]", list(ds.data_vars))
         arrays = [ds[v].values for v in feature_vars]
         n_time = ds.sizes.get(time_dim, 1)
         n_spatial = int(np.prod([ds.sizes[d] for d in spatial_dims if d in ds.sizes]))
@@ -344,7 +346,7 @@ class XarrayRBIG:
         from rbig._src.model import AnnealedRBIG
 
         rbig_cls = self.rbig_class if self.rbig_class is not None else AnnealedRBIG
-        kwargs = {
+        kwargs: dict[str, Any] = {
             "n_layers": self.n_layers,
             "tol": self.tol,
             "random_state": self.random_state,
@@ -383,15 +385,11 @@ class XarrayRBIG:
         out = matrix_to_xr_st(Xt, self.meta_)
         # Re-attach original xarray coordinates and name when available
         if hasattr(X, "assign_coords") and hasattr(X, "coords"):
-            try:
+            with suppress(Exception):
                 out = out.assign_coords(X.coords)
-            except Exception:
-                pass
         if hasattr(X, "name") and hasattr(out, "name") and X.name is not None:
-            try:
+            with suppress(Exception):
                 out.name = X.name
-            except Exception:
-                pass
         return out
 
     def score_samples(self, X):
@@ -456,7 +454,7 @@ class XarrayRBIG:
         from rbig._src.model import AnnealedRBIG
 
         rbig_cls = self.rbig_class if self.rbig_class is not None else AnnealedRBIG
-        kwargs = {
+        kwargs: dict[str, Any] = {
             "n_layers": self.n_layers,
             "tol": self.tol,
             "random_state": self.random_state,

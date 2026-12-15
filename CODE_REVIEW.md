@@ -70,7 +70,7 @@ git --no-pager diff --no-prefix --unified=100000 --minimal "$BASE_BRANCH"...HEAD
 ### 4. Documentation
 
 - Module-level docstrings explaining purpose
-- Function/method docstrings for **all** public APIs (Google style — be consistent)
+- Function/method docstrings for **all** public APIs (NumPy style — be consistent)
 - Inline comments explaining *why*, not *what* — except for complex logic or function calls where a brief *what* comment aids comprehension
 - Complex algorithms should have step-by-step explanations
 - All scientific algorithms should include Unicode equations in docstrings and inline where appropriate (e.g. `# σ² = Σ(xᵢ − μ)² / N`)
@@ -137,12 +137,11 @@ When reviewing, specifically verify the patterns below.
 
 ```python
 # ❌ Missing type hints
-def process_data(items, threshold):
-    ...
+def process_data(items, threshold): ...
+
 
 # ✅ Complete type hints
-def process_data(items: list[DataItem], threshold: float) -> ProcessedResult:
-    ...
+def process_data(items: list[DataItem], threshold: float) -> ProcessedResult: ...
 ```
 
 ### Modern Syntax
@@ -151,8 +150,10 @@ def process_data(items: list[DataItem], threshold: float) -> ProcessedResult:
 # ❌ Old-style
 from typing import Optional, Union, List, Dict
 
+
 def fetch(id: Optional[int] = None) -> Union[Data, None]:
     result: Dict[str, List[int]] = {}
+
 
 # ✅ Modern (Python 3.10+)
 def fetch(id: int | None = None) -> Data | None:
@@ -169,8 +170,10 @@ class Config:
         self.port = port
         self.timeout = timeout
 
+
 # ✅ Dataclass
 from dataclasses import dataclass
+
 
 @dataclass
 class Config:
@@ -184,6 +187,7 @@ class Config:
 ```python
 # ❌ os.path
 import os
+
 path = os.path.join(base_dir, "data", filename)
 if os.path.exists(path):
     with open(path) as f:
@@ -191,6 +195,7 @@ if os.path.exists(path):
 
 # ✅ pathlib
 from pathlib import Path
+
 path = base_dir / "data" / filename
 if path.exists():
     content = path.read_text()
@@ -218,6 +223,7 @@ except json.JSONDecodeError as e:
 # ❌ No explanation for non-obvious algorithm
 def calculate_score(items):
     return sum(i.weight * (1 - i.age / 365) for i in items if i.active)
+
 
 # ✅ Clear explanation of the logic
 def calculate_score(items: list[Item]) -> float:

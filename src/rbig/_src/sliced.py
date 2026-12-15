@@ -132,7 +132,7 @@ class SIGLayer:
         elif self.direction_method == "stiefel":
             if X_target is None:
                 X_target = rng.standard_normal((n, d))
-            self.A_ = max_sliced_wasserstein_directions(
+            found = max_sliced_wasserstein_directions(
                 X,
                 X_target,
                 k,
@@ -140,6 +140,8 @@ class SIGLayer:
                 lr=self.stiefel_lr,
                 random_state=int(rng.integers(2**31)),
             )
+            assert isinstance(found, np.ndarray)  # return_history is False
+            self.A_ = found
         else:
             raise ValueError(
                 f"Unknown direction_method {self.direction_method!r}. "
@@ -211,6 +213,21 @@ class _BaseSliced(TransformerMixin, BaseEstimator):
     their own ``__init__`` and differ only in default configuration; the
     fit/transform/score logic lives here.
     """
+
+    # the parameters, set by the ``__init__`` of each subclass
+    n_layers: int
+    n_directions: int | None
+    n_knots: int
+    alpha: float
+    whiten: bool
+    direction_method: str
+    stopping_metric: str
+    validation_fraction: float
+    patience: int
+    stiefel_lr: float
+    stiefel_max_iter: int
+    kde_bandwidth: str | float | None
+    random_state: int | None
 
     def _resolve_directions(self, d: int) -> int:
         """Resolve ``K`` per layer (default ``D // 2``, at least 1)."""

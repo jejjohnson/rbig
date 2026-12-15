@@ -25,6 +25,7 @@ from rbig import (
     make_xor_labels,
 )
 
+
 # ── RBIGOutlierDetector (#125) ───────────────────────────────────────────────
 
 

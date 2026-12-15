@@ -42,6 +42,7 @@ The ``alpha`` knob blends ``α·X_fair + (1−α)·X``.  No free lunch: when
 from __future__ import annotations
 
 import warnings
+from typing import Any
 
 import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -49,6 +50,7 @@ from sklearn.utils.validation import check_is_fitted, validate_data
 
 from rbig._src.marginal import MarginalGaussianize
 from rbig._src.model import AnnealedRBIG
+
 
 _STRATEGIES = ("projection", "subspace", "transport", "conditional")
 # Beyond this many distinct values, A is almost certainly continuous and
@@ -66,7 +68,7 @@ class _SharedRotationGroupFlow:
     """
 
     def __init__(self, reference: AnnealedRBIG, X_group: np.ndarray):
-        self.layers_: list[tuple[MarginalGaussianize, object]] = []
+        self.layers_: list[tuple[MarginalGaussianize, Any]] = []
         Xt = X_group.copy()  # (n_g, d) working copy through the layers
         for layer in reference.layers_:
             marginal = MarginalGaussianize(tail="gaussian").fit(Xt)
@@ -444,7 +446,11 @@ class RBIGFairTransformer(TransformerMixin, BaseEstimator):
         # Fairness-utility blend; alpha = 1 is full removal.
         return self.alpha * fair + (1.0 - self.alpha) * feat
 
-    def fit_transform(self, X: np.ndarray, y=None, *, A=None) -> np.ndarray:
+    n_features_in_: int  # set by validate_data
+
+    def fit_transform(  # ty: ignore[incompatible-method-override]
+        self, X: np.ndarray, y=None, *, A=None
+    ) -> np.ndarray:
         """Fit and transform in one step, forwarding ``A``/``y`` to both.
 
         Parameters

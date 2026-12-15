@@ -36,39 +36,47 @@ Documentation = "https://jejjohnson.github.io/rbig"
 [project.optional-dependencies]
 image = ["PyWavelets>=1.6"]
 xarray = ["xarray>=2024.1"]
-test = [
-    "pytest>=9.0.3",
-    "pytest-cov>=5.0.0",
-    "pytest-pretty>=1.2.0",
-    "pytest-xdist>=3.5.0",
-    "coverage>=7.4.0",
-    "PyWavelets>=1.6",
-    "xarray>=2024.1",
-]
-dev = [
-    "ruff>=0.8.0",
-    "pre-commit>=4.0.0",
-    "nbstripout>=0.7.1",
-]
-all = [
-    "rbig[test,dev,image,xarray]",
-]
+all = ["rbig[image,xarray]"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/rbig"]
+
 [dependency-groups]
 dev = [
-    "rbig[dev,test]",
+    "rbig[all]",
+    "pytest>=9.0.3",
+    "pytest-cov>=5.0.0",
+    "pytest-pretty>=1.2.0",
+    "pytest-xdist>=3.5.0",
+    "coverage>=7.4.0",
+    "pre-commit>=4.0.0",
+    "poethepoet>=0.49.0",
+    "cyclopts>=5.3.3",
+    "loguru>=0.7.3",
+]
+lint = [
+    "ruff>=0.15.22",
+]
+typecheck = [
+    "ty>=0.0.83",
 ]
 docs = [
-    "rbig[all]",
-    "mkdocs>=1.6,<2",
-    "mkdocs-material>=9.5",
-    "mkdocstrings[python]>=0.24",
-    "mkdocs-jupyter>=0.25",
+    # The prose half of the site is built by mystmd, a Node CLI installed with
+    # `npm install -g mystmd` rather than through uv. See docs/README.md.
+    # Zensical (the successor to Material for MkDocs, which reached end of life
+    # on 2026-11-05) builds only the API reference from mkdocs.yml; its
+    # `objects.inv` is what lets the MyST prose cross-reference into it.
+    "zensical>=0.0.74",
+    "mkdocstrings[python]>=1.0.8",
+    # what the example notebooks import
+    "ipykernel>=7.4.0",
+    "jupytext>=1.19.6",
     "matplotlib>=3.8",
+    "nbconvert>=7.17.2",
     "seaborn>=0.13",
 ]
 
@@ -77,6 +85,7 @@ docs = [
 # tests/test_sklearn_compliance.py are environment-conditional by design.
 filterwarnings = ["error", "ignore::DeprecationWarning"]
 testpaths = ["tests"]
+pythonpath = ["."]  # the tests import tests.truth
 addopts = ["-ra", "--strict-markers", "--tb=short"]
 markers = [
     "docs: reads a README, a docs page, a notebook or a skill card",
@@ -86,64 +95,38 @@ markers = [
 ]
 
 [tool.ruff]
-fix = true
 line-length = 88
-target-version = "py310"
-exclude = ["docs/", "notebooks/"]
+target-version = "py312"
+exclude = ["docs/"]
 # Synced from pypackage_template; change it there.
 extend-exclude = [".github/scripts"]
 
 [tool.ruff.lint]
-select = [
-    "F",
-    "E",
-    "W",
-    "I",
-    "UP",
-    "YTT",
-    "B",
-    "Q",
-    "PLE",
-    "PLR",
-    "PLW",
-    "PIE",
-    "PYI",
-    "TID",
-    "ISC",
-    "RUF",
-]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = [
-    "E402",
-    "E731",
-    "E501",
-    "S101",
-    "F722",
-    "E741",
-    "E743",
-    "F821",
-    "PLR2004",
-    "PLR0913",
-    "ISC001",
-    "RUF002",
-    "RUF046",
-    "PYI061",
+    "E402",    # module level import not at top of file
+    "E501",    # line too long (handled by formatter)
+    "E721",
+    "E731",    # do not assign a lambda expression, use a def
+    "E741",    # ambiguous variable name (math notation)
+    "RUF001",  # ambiguous unicode in strings (ρ, ×, ↓ in tables)
+    "RUF002",  # ambiguous unicode in docstrings (maths)
+    "RUF003",  # ambiguous unicode in comments (maths)
+    "RUF046",  # int(round(...)) states the type
 ]
-unfixable = ["ERA001", "F841", "T201", "T203"]
-
-[tool.ruff.lint.per-file-ignores]
-# Benchmark tables use math unicode (ρ, ×, ↓, ↑) in string literals, the
-# string-variant of the already-ignored RUF002 (docstring math).
-"benchmarks/*" = ["RUF001"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
-force-sort-within-sections = true
+lines-after-imports = 2
 
 [tool.ruff.format]
 docstring-code-format = true
+docstring-code-line-length = 72
+
+[tool.ty.environment]
+python-version = "3.12"
 
 [tool.geostack.ci]
-sync = ["--extra", "test"]
 pytest = ["-n", "auto"]
 
 [tool.coverage.report]
@@ -160,3 +143,162 @@ source = ["rbig"]
 
 [tool.coverage.xml]
 output = "reports/coverage.xml"
+
+# ---------------------------------------------------------------------------
+# Task runner (Poe the Poet) — replaces the old Makefile.
+#   uv run poe            # list every task with its help text
+#   uv run poe install    # first run: `uv run` syncs the dev group, so poe exists
+# Extra arguments are passed through to the underlying command, e.g.
+#   uv run poe test -k <name>
+# ---------------------------------------------------------------------------
+[tool.poe]
+# Tasks call `uv run --group …` themselves, exactly as CI does, so poe must not
+# wrap them in a second `uv run`.
+executor = { type = "simple" }
+# Load .env when present (see .env.example); a missing file is fine.
+envfile = { optional = ".env" }
+
+# --- Meta -------------------------------------------------------------------
+
+[tool.poe.tasks.version]
+verbosity = -1  # don't echo the inline script
+help = "Display package version and git hash"
+interpreter = "python"
+shell = """
+import subprocess, tomllib
+with open("pyproject.toml", "rb") as f:
+    version = tomllib.load(f)["project"]["version"]
+git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+print(f"Package : {version}")
+print(f"Git hash: {git.stdout.strip() or 'unknown'}")
+"""
+
+# --- Setup ------------------------------------------------------------------
+
+[tool.poe.tasks.install]
+help = "Install all dependency groups via uv + pre-commit hooks"
+sequence = [
+    { cmd = "uv sync --all-groups" },
+    { cmd = "uv run pre-commit install" },
+]
+
+[tool.poe.tasks.init]
+verbosity = -1  # don't echo the inline script
+help = "Bootstrap .env from .env.example (skip if .env already exists)"
+interpreter = "python"
+shell = """
+import pathlib, shutil
+if pathlib.Path(".env").exists():
+    print(".env already exists — skipping.")
+else:
+    shutil.copy(".env.example", ".env")
+    print(".env created from .env.example")
+"""
+
+[tool.poe.tasks.upgrade]
+help = "Update lock file and sync dependencies"
+sequence = [
+    { cmd = "uv lock --upgrade" },
+    { cmd = "uv sync --all-groups" },
+]
+
+# --- Quality ----------------------------------------------------------------
+
+[tool.poe.tasks.lint]
+help = "Lint code with ruff (no auto-fix) — entire repo"
+cmd = "uv run --group lint ruff check ."
+
+[tool.poe.tasks.format]
+help = "Format code with ruff (format + auto-fix) — entire repo"
+sequence = [
+    { cmd = "uv run --group lint ruff format ." },
+    { cmd = "uv run --group lint ruff check --fix ." },
+]
+
+[tool.poe.tasks.format-check]
+help = "Check formatting without changing files (what CI runs)"
+cmd = "uv run --group lint ruff format --check ."
+
+[tool.poe.tasks.typecheck]
+help = "Type-check the package with ty"
+cmd = "uv run --group typecheck ty check src/rbig"
+
+[tool.poe.tasks.check]
+help = "The quick checks of CI: lint, format-check, typecheck, test and test-docs"
+sequence = ["lint", "format-check", "typecheck", "test", "test-docs"]
+
+# --- Testing ----------------------------------------------------------------
+
+[tool.poe.tasks.test]
+help = "Run the unit tier: unmarked tests, no coverage"
+cmd = "uv run --script .github/scripts/ci.py run unit"
+
+[tool.poe.tasks.test-docs]
+help = "Run the tests that read a README, a page or a notebook"
+cmd = "uv run --script .github/scripts/ci.py run docs"
+
+[tool.poe.tasks.test-extended]
+help = "Run the slow and integration tests (CI runs them after the merge)"
+cmd = "uv run --script .github/scripts/ci.py run extended"
+
+[tool.poe.tasks.test-all]
+help = "Run every tier, validation included"
+cmd = "uv run --script .github/scripts/ci.py run all"
+
+[tool.poe.tasks.test-cov]
+help = "Run tests with coverage report"
+cmd = "uv run pytest -v --cov=src/rbig --cov-report=term-missing --cov-report=xml"
+
+# --- Pre-commit -------------------------------------------------------------
+
+[tool.poe.tasks.precommit]
+help = "Run pre-commit hooks on all files"
+cmd = "uv run pre-commit run --all-files"
+
+# --- Build ------------------------------------------------------------------
+
+[tool.poe.tasks.build]
+help = "Build Python wheel and sdist"
+cmd = "uv build"
+
+[tool.poe.tasks.clean]
+verbosity = -1  # don't echo the inline script
+help = "Remove build artefacts and cache directories"
+interpreter = "python"
+shell = """
+import pathlib, shutil
+root = pathlib.Path(".")
+targets = [
+    "dist", "build", ".eggs", ".pytest_cache", ".ruff_cache", ".mypy_cache",
+    "site", "public", "docs/_build", ".coverage", "coverage.xml",
+]
+paths = [root / t for t in targets] + list(root.glob("*.egg-info"))
+paths += [p for p in root.rglob("__pycache__") if ".venv" not in p.parts]
+for p in paths:
+    if p.is_dir():
+        shutil.rmtree(p, ignore_errors=True)
+    elif p.exists():
+        p.unlink()
+print("Clean complete.")
+"""
+
+# --- Docs -------------------------------------------------------------------
+
+[tool.poe.tasks.docs]
+help = "Build the full site (MyST prose + Zensical API) into public/"
+cmd = "uv run --group docs python scripts/build_docs.py"
+
+[tool.poe.tasks.docs-check]
+help = "Validate docs sources without rendering the MyST theme"
+cmd = "uv run --group docs python scripts/build_docs.py --check"
+
+[tool.poe.tasks.docs-api]
+help = "Build only the Zensical API reference into site/"
+cmd = "uv run --group docs zensical build --strict"
+
+[tool.poe.tasks.docs-serve]
+help = "Build, then serve the assembled site at http://127.0.0.1:8000"
+sequence = [
+    { cmd = "uv run --group docs python scripts/build_docs.py" },
+    { cmd = "uv run python -m http.server 8000 --directory public" },
+]

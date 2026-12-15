@@ -605,6 +605,7 @@ class MarginalGaussianize(BaseTransform):
         to finite, strictly increasing latents with no clipping.
         """
         spec = self.tails_[i]
+        assert spec is not None  # only a constant feature has no tail
         z = z.copy()
         hi = x > spec["x_hi"]
         lo = x < spec["x_lo"]
@@ -671,6 +672,7 @@ class MarginalGaussianize(BaseTransform):
         saturates to 1 in float64.
         """
         spec = self.tails_[i]
+        assert spec is not None  # only a constant feature has no tail
         x = x.copy()
         hi = u > spec["q_hi"]
         lo = u < spec["q_lo"]
@@ -766,6 +768,7 @@ class MarginalGaussianize(BaseTransform):
             # may be read-only.  Re-create the KDE from a writable copy of
             # the dataset if necessary.
             kde = self.kdes_[i]
+            assert kde is not None  # only a constant feature has no KDE
             if not kde.dataset.flags.writeable:
                 kde = stats.gaussian_kde(kde.dataset.copy())
                 self.kdes_[i] = kde
@@ -784,6 +787,7 @@ class MarginalGaussianize(BaseTransform):
     def _tail_log_density(self, x: np.ndarray, log_f: np.ndarray, i: int) -> np.ndarray:
         """Replace log-density values beyond the seams with the tail densities."""
         spec = self.tails_[i]
+        assert spec is not None  # only a constant feature has no tail
         log_f = log_f.copy()
         hi = x > spec["x_hi"]
         lo = x < spec["x_lo"]

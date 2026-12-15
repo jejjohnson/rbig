@@ -20,6 +20,7 @@ from rbig import (
     total_correlation_rbig_reduction,
 )
 
+
 # ---------------------------------------------------------------------------
 # Shared RBIG kwargs (fast settings for unit tests)
 # ---------------------------------------------------------------------------

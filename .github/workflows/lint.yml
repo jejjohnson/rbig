@@ -2,9 +2,8 @@ name: Lint & Format
 
 on:
   push:
-    branches:
-      - main
-  pull_request: # every base, so each layer of a stack is checked
+    branches: [main]
+  pull_request: # every base, so each layer of a stack gets the fast gates
 
 permissions:
   contents: read
@@ -14,22 +13,13 @@ jobs:
     name: Lint & Format
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-
-      - name: Set up Python 3.13
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.13"
-
-      - name: Install dependencies
-        run: uv sync --extra dev
-
-      - name: Run ruff lint
-        run: uv run ruff check .
-
+      - name: Install lint dependencies
+        run: uv sync --group lint
+      - name: Run ruff check
+        run: uv run --group lint ruff check .
       - name: Run ruff format check
-        run: uv run ruff format --check .
+        run: uv run --group lint ruff format --check .

@@ -95,10 +95,10 @@ X = rng.standard_normal((1000, 2)) @ [[1, 0.8], [0.8, 1]]
 
 model = AnnealedRBIG(n_layers=50, random_state=0).fit(X)
 
-Z = model.transform(X)              # 1. transformer: Gaussianized latent
-logp = model.score_samples(X)       # 2. density: exact log p(x)
-samples = model.sample(500)         # 3. generator: new draws
-X_back = model.inverse_transform(Z) # 4. invert the flow back to data space
+Z = model.transform(X)  # 1. transformer: Gaussianized latent
+logp = model.score_samples(X)  # 2. density: exact log p(x)
+samples = model.sample(500)  # 3. generator: new draws
+X_back = model.inverse_transform(Z)  # 4. invert the flow back to data space
 ```
 
 Persist a fitted model with the **versioned** dictionary format — the
@@ -107,7 +107,8 @@ loadable (and `from_dict` rejects unknown versions):
 
 ```python
 import pickle
-state = model.to_dict()                    # dict with a "format_version" tag
+
+state = model.to_dict()  # dict with a "format_version" tag
 pickle.dump(state, open("model.pkl", "wb"))
 restored = AnnealedRBIG.from_dict(pickle.load(open("model.pkl", "rb")))
 ```
@@ -118,9 +119,9 @@ restored = AnnealedRBIG.from_dict(pickle.load(open("model.pkl", "rb")))
 
 ```
 rbig/
-├── rbig/                                 # Main package code (flat layout)
+├── src/rbig/                             # Main package code
 ├── tests/                                # pytest test suite
-├── docs/                                 # MkDocs documentation source
+├── docs/                                 # Documentation source (MyST and the API pages)
 ├── docs/notebooks/                       # Jupyter notebooks
 ├── .github/
 │   ├── workflows/                        # GitHub Actions CI/CD workflows
@@ -128,10 +129,9 @@ rbig/
 │   ├── copilot-instructions.md           # Copilot behavioural config
 │   ├── dependabot.yml                    # Automated dependency PRs
 │   └── labeler.yml                       # Automatic PR labelling rules
-├── pyproject.toml                        # Project metadata & tool config
+├── pyproject.toml                        # Project metadata, tool config & tasks
 ├── uv.lock                              # Reproducible lockfile
-├── Makefile                              # Self-documenting task runner
-├── mkdocs.yml                            # Documentation site configuration
+├── mkdocs.yml                            # API reference configuration (Zensical)
 ├── .pre-commit-config.yaml               # Git hook definitions
 ├── release-please-config.json            # Automated release & changelog config
 ├── .env.example                          # Template for local environment variables
@@ -148,30 +148,23 @@ rbig/
 # Prerequisites: uv (https://github.com/astral-sh/uv)
 git clone https://github.com/jejjohnson/rbig.git
 cd rbig
-make install      # install all dependency groups + pre-commit hooks
-make test         # run the unit tier
-make docs-serve   # preview docs locally
+uv run poe install      # install all dependency groups + pre-commit hooks
+uv run poe test         # run the unit tier
+uv run poe docs-serve   # preview docs locally
 ```
 
-All common tasks are available via `make`:
+All common tasks are [Poe the Poet](https://poethepoet.natn.io/) tasks; `uv run poe` lists them all:
 
-| Target | Description |
+| Task | Description |
 |--------|-------------|
-| `make help` | Print all targets with descriptions |
-| `make install` | Install all dependency groups via uv |
-| `make init` | Bootstrap `.env` from `.env.example` |
-| `make test` | Run the unit tier (no coverage) |
-| `make test-cov` | Run tests with coverage report |
-| `make lint` | Lint with ruff (no autofix) |
-| `make format` | Format with ruff (format + autofix) |
-| `make precommit` | Run pre-commit hooks on all files |
-| `make build` | Build wheel and sdist |
-| `make clean` | Remove build artefacts and caches |
-| `make docs` | Build documentation site |
-| `make docs-serve` | Preview documentation locally |
-| `make docs-deploy` | Deploy documentation to GitHub Pages |
-| `make docs-clean` | Remove built docs |
-| `make version` | Display package version and git hash |
+| `uv run poe install` | Install all dependency groups and the pre-commit hooks |
+| `uv run poe test` | Run the unit tier (no coverage) |
+| `uv run poe test-cov` | Run tests with coverage report |
+| `uv run poe lint` | Lint with ruff (no autofix) |
+| `uv run poe format` | Format with ruff (format + autofix) |
+| `uv run poe typecheck` | Type-check with ty |
+| `uv run poe docs` | Build the documentation site and check its links |
+| `uv run poe docs-serve` | Preview the documentation locally |
 
 ---
 
@@ -182,7 +175,9 @@ All common tasks are available via `make`:
 | Tests | `ci.yml` | push to main / PR | the unit and docs tiers by what changed, plus slow and integration on main or with the `ci:full` label (coverage XML report) |
 | Full tests | `full-tests.yml` | weekly | every tier, validation included, on the lowest and the newest Python |
 | Lint | `lint.yml` | push / PR to main | `ruff check` + `ruff format --check` |
-| Deploy Docs | `docs.yml` | push to main | `mkdocs gh-deploy` |
+| Type Check | `typecheck.yml` | push to main / PR | `ty check` |
+| Docs | `docs.yml` | push to main / PR | builds the site and checks every link |
+| Deploy Docs | `pages.yml` | push to main | deploys the site to GitHub Pages |
 | Release Please | `release-please.yml` | push to main | automated release PR + changelog |
 | CodeQL | `codeql.yml` | push / PR / schedule | security static analysis |
 | Conventional Commits | `conventional-commits.yml` | PR | validates PR title format |
@@ -202,7 +197,7 @@ All common tasks are available via `make`:
 
 ## Documentation
 
-Full documentation lives in the [`docs/`](docs/) directory and is built with MkDocs Material.
+Full documentation lives in the [`docs/`](docs/) directory and is built with MyST and Zensical (see [`docs/README.md`](docs/README.md)).
 
 ---
 
@@ -225,7 +220,8 @@ If you use RBIG in your research, please cite:
 | ruff | <https://docs.astral.sh/ruff/> |
 | hatchling | <https://hatch.pypa.io/latest/> |
 | pytest | <https://docs.pytest.org/> |
-| MkDocs Material | <https://squidfunk.github.io/mkdocs-material/> |
+| MyST | <https://mystmd.org/> |
+| Zensical | <https://zensical.org/> |
 | mkdocstrings | <https://mkdocstrings.github.io/> |
 | pre-commit | <https://pre-commit.com/> |
 | Release Please | <https://github.com/googleapis/release-please> |

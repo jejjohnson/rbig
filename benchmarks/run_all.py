@@ -12,10 +12,11 @@ can reproduce it.  Total runtime is well under 30 minutes on a laptop.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
+
 
 # Allow ``python benchmarks/run_all.py`` from the repo root.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -28,6 +29,7 @@ from benchmarks import (
     bench_runtime,
     bench_sampling,
 )
+
 
 _OUT = Path(__file__).resolve().parent.parent / "docs" / "benchmarks.md"
 

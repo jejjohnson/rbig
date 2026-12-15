@@ -35,7 +35,7 @@ applyTo: "rbig/**/*.py,tests/**/*.py"
 ## Documentation
 
 - Module-level docstrings explaining purpose
-- Function/method docstrings for all public APIs (Google style)
+- Function/method docstrings for all public APIs (NumPy style)
 - Inline comments explaining *why*, not *what*
 - Scientific algorithms should include Unicode equations in docstrings (e.g. `# σ² = Σ(xᵢ − μ)² / N`)
 - Public classes and functions should include 2–3 example use cases in docstrings

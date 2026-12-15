@@ -1,0 +1,126 @@
+# ---------------------------------------------------------------------------
+# mystmd builds the prose half of the documentation: home page, guides, and
+# executed example notebooks. The API reference is built separately by MkDocs
+# + mkdocstrings and mounted at `/reference/`. See `docs/README.md`.
+#
+# `references.api` points at a LOCAL server because mystmd only loads
+# intersphinx inventories over http(s) — a filesystem path is rejected and a
+# `file://` URL is silently ignored. `scripts/build_docs.py` serves the freshly
+# built MkDocs `site/` on this exact port, then rewrites the resulting
+# localhost URLs to the deployed `/reference/` path. Keep the port in sync
+# with API_PORT in that script.
+# ---------------------------------------------------------------------------
+version: 1
+
+project:
+  id: rbig-docs
+  title: RBIG
+  description: Rotation-Based Iterative Gaussianization — density estimation, IT measures, and generative modeling.
+  github: https://github.com/jejjohnson/rbig
+  authors:
+    - name: J. Emmanuel Johnson
+  references:
+    api: http://127.0.0.1:8910/
+  exclude:
+    - README.md
+    - api/**
+  toc:
+    - file: index.md
+    - file: quickstart.md
+      title: Quickstart
+    - file: configuration.md
+      title: Configuration
+    - title: Estimator Suite
+      children:
+        - file: estimators.md
+          title: Overview
+        - file: notebooks/19_outlier_detection.ipynb
+          title: Outlier Detection
+        - file: notebooks/20_negentropy_reduction.ipynb
+          title: Negentropy Reduction
+        - file: notebooks/21_mi_feature_selection.ipynb
+          title: MI Feature Selection
+        - file: notebooks/22_gaussianize_then_cluster.ipynb
+          title: Gaussianize-then-Cluster
+        - file: notebooks/23_bayes_classifier.ipynb
+          title: Nonlinear Bayes Classifier
+        - file: notebooks/24_fairness_transform.ipynb
+          title: Fairness Transform
+        - file: notebooks/25_residual_diagnostics.ipynb
+          title: Residual Diagnostics
+    - title: Guides
+      children:
+        - file: guides/choosing_a_marginal.md
+          title: Choosing a Marginal
+        - file: guides/fairness.md
+          title: Fairness API
+    - file: benchmarks.md
+      title: Benchmarks
+    - title: Notes
+      children:
+        - title: Algorithm
+          children:
+            - file: notebooks/03_rbig_walkthrough.ipynb
+              title: RBIG Walk-Through
+            - file: notebooks/04_rbig_demo.ipynb
+              title: RBIG Demo
+            - file: notebooks/05_rbig_loss.ipynb
+              title: RBIG Loss & Convergence
+        - title: Components
+          children:
+            - file: notebooks/01_marginal_transforms.ipynb
+              title: Marginal Transforms
+            - file: notebooks/07_boundary_issues.ipynb
+              title: Boundary Issues
+            - file: notebooks/08_rotation_choices.ipynb
+              title: Rotation Choices
+            - file: notebooks/12_image_rotations.ipynb
+              title: Image Rotations
+            - file: notebooks/13_dimensionality_reduction.ipynb
+              title: Dimensionality Reduction
+        - title: Information Theory
+          children:
+            - file: notebooks/06_information_theory.ipynb
+              title: Measures
+            - file: notebooks/09_dependence_1d.ipynb
+              title: "Dependence: 1D"
+            - file: notebooks/10_dependence_2d.ipynb
+              title: "Dependence: 2D"
+            - file: notebooks/11_real_world_it.ipynb
+              title: Real-World IT
+        - title: Sliced Gaussianization
+          children:
+            - file: notes/sliced_iterative_gaussianization.md
+              title: Theory — RBIG vs SIG/GIS
+            - file: notebooks/14_sliced_gaussianization.ipynb
+              title: GIS Demo
+            - file: notebooks/15_sig_vs_rbig_convergence.ipynb
+              title: SIG vs RBIG Convergence
+            - file: notebooks/16_gis_density_estimation.ipynb
+              title: Density Estimation Quality
+            - file: notebooks/17_sig_sampling_quality.ipynb
+              title: Sampling Quality
+            - file: notebooks/18_sig_boundary_behavior.ipynb
+              title: Boundary Behavior
+        - title: Foundations
+          children:
+            - file: notes/density_estimation.md
+              title: Density Estimation
+            - file: notes/gaussian_distribution.md
+              title: Gaussian Distribution
+        - title: Context
+          children:
+            - file: notes/related_methods.md
+              title: Related Methods
+            - file: notes/literature.md
+              title: Literature Review
+    - file: CHANGELOG.md
+      title: Changelog
+
+site:
+  template: book-theme
+  options:
+    logo_text: RBIG
+  nav:
+    - title: API reference
+      url: https://jejjohnson.github.io/rbig/reference/
