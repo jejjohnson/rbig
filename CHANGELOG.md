@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.17](https://github.com/jejjohnson/rbig/compare/rbig-v0.1.16...rbig-v0.1.17) (2026-12-22)
+
+
+### Documentation
+
+* **agents:** make AGENTS.md the single source and load the detailed rules by path ([#173](https://github.com/jejjohnson/rbig/issues/173)) ([f09d0f0](https://github.com/jejjohnson/rbig/commit/f09d0f0d335321fc4fb2c5d4badf8022099da0e0))
+* **github:** add issue and PR templates from pypackage_template ([#165](https://github.com/jejjohnson/rbig/issues/165)) ([98591ca](https://github.com/jejjohnson/rbig/commit/98591cad4e0c2ac88d0e99d33186b6a253c4191c))
+
 ## [0.1.16](https://github.com/jejjohnson/rbig/compare/rbig-v0.1.15...rbig-v0.1.16) (2026-07-30)
 
 
