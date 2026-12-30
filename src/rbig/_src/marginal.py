@@ -60,12 +60,15 @@ class MarginalUniformize(BaseTransform):
     For each feature dimension *i*, the empirical CDF is estimated from the
     training data with a mid-point (Hazen) continuity correction::
 
-        u_hat = F_hat_n(x) = (rank(x, X_train) + 0.5) / N
+        u_hat = F_hat_n(x) = (n_below(x) + n_at_or_below(x)) / (2 * N)
 
-    where *rank* is the number of training samples <= x (left-sided
-    ``searchsorted``) and *N* is the number of training samples.  The
-    ``+0.5`` shift avoids the degenerate values 0 and 1 for in-sample
-    boundary points.
+    for each observed support value x, where the counts are the numbers
+    of training samples strictly below and at or below x, respectively,
+    and *N* is the number of training samples. This places ties at the
+    midpoint of their probability mass. For distinct training values it
+    is the usual Hazen plotting position. For values not present in the
+    support, retain the stepwise plotting position
+    ``(n_below(x) + 0.5) / N``, with optional boundary clipping.
 
     Parameters
     ----------
@@ -86,13 +89,14 @@ class MarginalUniformize(BaseTransform):
 
     Notes
     -----
-    The mid-point empirical CDF (Hazen plotting position) is::
+    At observed support values the mid-point empirical CDF is::
 
-        F_hat_n(x) = (rank + 0.5) / N
+        F_hat_n(x) = (n_below(x) + n_at_or_below(x)) / (2 * N)
 
-    The inverse is approximated by piecewise-linear interpolation between
-    the sorted support values and their corresponding uniform probabilities
-    ``np.linspace(0, 1, N)``.
+    The inverse interpolates the sorted support at the zero-based positions
+    ``(np.arange(N) + 0.5) / N``. Repeated support values span their block
+    of positions, so their midpoints also invert to the original value.
+    Outside the grid, the inverse holds the nearest endpoint.
 
     References
     ----------
@@ -244,7 +248,8 @@ class MarginalUniformize(BaseTransform):
     def transform(self, X: np.ndarray) -> np.ndarray:
         """Map each feature to [0, 1] via the mid-point empirical CDF.
 
-        Applies ``u = (rank + 0.5) / N`` to every column independently.
+        Applies the empirical midrank at observed support values and the
+        stepwise plotting position elsewhere, column by column.
         When ``pdf_extension > 0``, uses interpolation with the stored
         histogram-based CDF grid instead.
 
@@ -275,8 +280,8 @@ class MarginalUniformize(BaseTransform):
         """Map uniform [0, 1] values back to the original space.
 
         Uses piecewise-linear interpolation between the stored sorted support
-        values and their corresponding uniform probabilities
-        ``np.linspace(0, 1, N)``.  When ``pdf_extension > 0``, uses the
+        values and their Hazen plotting positions
+        ``(np.arange(N) + 0.5) / N``. When ``pdf_extension > 0``, uses the
         inverted histogram CDF grid instead.
 
         Parameters
@@ -302,12 +307,7 @@ class MarginalUniformize(BaseTransform):
                 )
         else:
             for i in range(self.n_features_):
-                # Interpolate: uniform grid [0, 1] -> sorted training values
-                Xt[:, i] = np.interp(
-                    X[:, i],
-                    np.linspace(0, 1, len(self.support_[:, i])),
-                    self.support_[:, i],
-                )
+                Xt[:, i] = self._inverse_uniformize(X[:, i], self.support_[:, i])
         return Xt
 
     @staticmethod
@@ -324,13 +324,22 @@ class MarginalUniformize(BaseTransform):
         Returns
         -------
         u : np.ndarray of shape (n_samples,)
-            Empirical CDF values: ``(rank + 0.5) / n_train``.
+            Empirical CDF values at the midpoint of each block of ties.
         """
         n = len(support)
-        # Left-sided searchsorted gives the number of training points <= x
-        ranks = np.searchsorted(support, x, side="left")
-        # Mid-point shift (+0.5) avoids exact 0 and 1
-        return (ranks + 0.5) / n
+        below = np.searchsorted(support, x, side="left")
+        at_or_below = np.searchsorted(support, x, side="right")
+        # An observed value occupies a block of one or more plotting
+        # positions. For unseen values retain the existing stepwise map.
+        block_size = np.maximum(at_or_below - below, 1)
+        return (below + 0.5 * block_size) / n
+
+    @staticmethod
+    def _inverse_uniformize(u: np.ndarray, support: np.ndarray) -> np.ndarray:
+        """Interpolate the empirical quantile nodes at their Hazen positions."""
+        n = len(support)
+        positions = (np.arange(n) + 0.5) / n
+        return np.interp(u, positions, support)
 
 
 class MarginalGaussianize(BaseTransform):
@@ -342,8 +351,9 @@ class MarginalGaussianize(BaseTransform):
 
         z = Phi ^ {-1}(F_hat_n(x))
 
-    where ``F_hat_n(x) = (rank + 0.5) / N`` is the mid-point empirical CDF
-    and ``Phi^{-1}`` is the inverse standard-normal CDF (probit).
+    where ``F_hat_n(x)`` is the empirical midrank from
+    :class:`MarginalUniformize` and ``Phi^{-1}`` is the inverse standard-normal
+    CDF (probit).
 
     Parameters
     ----------
@@ -633,7 +643,8 @@ class MarginalGaussianize(BaseTransform):
         """Map standard-normal values back to the original space.
 
         Applies the normal CDF Phi to obtain uniform values, then uses
-        piecewise-linear interpolation through the sorted support to recover
+        piecewise-linear interpolation through the sorted support at the
+        same Hazen plotting positions used by the forward map to recover
         approximate original-space values.
 
         Parameters
@@ -655,9 +666,7 @@ class MarginalGaussianize(BaseTransform):
             # Invert probit: z -> Phi(z) in (0, 1)
             u = stats.norm.cdf(X[:, i])
             # Invert empirical CDF via linear interpolation
-            Xt[:, i] = np.interp(
-                u, np.linspace(0, 1, len(self.support_[:, i])), self.support_[:, i]
-            )
+            Xt[:, i] = MarginalUniformize._inverse_uniformize(u, self.support_[:, i])
             if self.tail is not None:
                 Xt[:, i] = self._tail_ppf(X[:, i], u, Xt[:, i], i)
         return Xt
